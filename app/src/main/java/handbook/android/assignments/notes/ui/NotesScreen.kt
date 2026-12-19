@@ -1,6 +1,5 @@
 package handbook.android.assignments.notes.ui
 
-import handbook.android.assignments.notes.viewmodel.NotesViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
@@ -10,9 +9,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import handbook.android.assignments.notes.domain.Note
+import handbook.android.assignments.notes.viewmodel.NotesViewModel
 import handbook.android.shared.DemoColumn
 import handbook.android.shared.id
-import handbook.assignments.notes.Note
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

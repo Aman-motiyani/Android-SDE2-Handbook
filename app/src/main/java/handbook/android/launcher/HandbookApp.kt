@@ -6,27 +6,27 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.*
-import handbook.android.di.ApplicationContainer
-import handbook.android.assignments.apiintegration.ui.ProductsScreen
-import handbook.android.assignments.debouncedsearch.ui.SearchScreen
-import handbook.android.assignments.infinitepagination.ui.PaginationScreen
-import handbook.android.assignments.offlinecatalog.ui.OfflineScreen
-import handbook.android.assignments.imageloader.ui.ImageLoaderScreen
-import handbook.android.assignments.ticketbooking.ui.BookingScreen
-import handbook.android.assignments.chat.ui.ChatScreen
-import handbook.android.assignments.downloadmanager.ui.DownloadScreen
-import handbook.android.assignments.shoppingcart.ui.CartScreen
-import handbook.android.assignments.notes.ui.NotesScreen
 import handbook.android.assignments.analyticssdk.ui.AnalyticsScreen
+import handbook.android.assignments.apiaggregator.ui.AggregationScreen
+import handbook.android.assignments.apiintegration.ui.ProductsScreen
+import handbook.android.assignments.chat.ui.ChatScreen
+import handbook.android.assignments.debouncedsearch.ui.SearchScreen
+import handbook.android.assignments.downloadmanager.ui.DownloadScreen
+import handbook.android.assignments.drawingcanvas.ui.DrawingScreen
+import handbook.android.assignments.imageloader.ui.ImageLoaderScreen
+import handbook.android.assignments.infinitepagination.ui.PaginationScreen
+import handbook.android.assignments.locationtracking.ui.LocationScreen
+import handbook.android.assignments.musicplayer.ui.MusicScreen
+import handbook.android.assignments.notes.ui.NotesScreen
+import handbook.android.assignments.notifications.ui.RemindersScreen
+import handbook.android.assignments.offlinecatalog.ui.OfflineScreen
+import handbook.android.assignments.realtimedashboard.ui.RealtimeScreen
+import handbook.android.assignments.shoppingcart.ui.CartScreen
 import handbook.android.assignments.shoppingnavigation.ui.NavigationScreen
 import handbook.android.assignments.stopwatch.ui.StopwatchScreen
-import handbook.android.assignments.musicplayer.ui.MusicScreen
-import handbook.android.assignments.locationtracking.ui.LocationScreen
+import handbook.android.assignments.ticketbooking.ui.BookingScreen
 import handbook.android.assignments.uploadmanager.ui.UploadScreen
-import handbook.android.assignments.drawingcanvas.ui.DrawingScreen
-import handbook.android.assignments.apiaggregator.ui.AggregationScreen
-import handbook.android.assignments.notifications.ui.RemindersScreen
-import handbook.android.assignments.realtimedashboard.ui.RealtimeScreen
+import handbook.android.di.ApplicationContainer
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -57,7 +57,29 @@ fun HandbookApp(deps: ApplicationContainer) {
             "Notification System",
             "Real-time Dashboard",
         )
-    val featureRoutes = listOf("apiintegration", "debouncedsearch", "infinitepagination", "offlinecatalog", "imageloader", "ticketbooking", "chat", "downloadmanager", "shoppingcart", "notes", "analyticssdk", "shoppingnavigation", "stopwatch", "musicplayer", "locationtracking", "uploadmanager", "drawingcanvas", "apiaggregator", "notifications", "realtimedashboard")
+    val featureRoutes =
+        listOf(
+            "apiintegration",
+            "debouncedsearch",
+            "infinitepagination",
+            "offlinecatalog",
+            "imageloader",
+            "ticketbooking",
+            "chat",
+            "downloadmanager",
+            "shoppingcart",
+            "notes",
+            "analyticssdk",
+            "shoppingnavigation",
+            "stopwatch",
+            "musicplayer",
+            "locationtracking",
+            "uploadmanager",
+            "drawingcanvas",
+            "apiaggregator",
+            "notifications",
+            "realtimedashboard",
+        )
     Scaffold(
         topBar = {
             TopAppBar(
@@ -70,7 +92,9 @@ fun HandbookApp(deps: ApplicationContainer) {
             composable("home") {
                 LazyColumn {
                     items(routes.indices.toList()) { index ->
-                        TextButton(onClick = { nav.navigate("assignments/${featureRoutes[index]}") }) {
+                        TextButton(
+                            onClick = { nav.navigate("assignments/${featureRoutes[index]}") }
+                        ) {
                             Text(routes[index])
                         }
                     }

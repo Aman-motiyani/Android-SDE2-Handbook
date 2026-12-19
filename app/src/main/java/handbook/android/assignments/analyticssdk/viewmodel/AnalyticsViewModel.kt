@@ -1,12 +1,12 @@
 package handbook.android.assignments.analyticssdk.viewmodel
 
-import handbook.android.assignments.analyticssdk.data.DemoEvents
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import handbook.android.assignments.analyticssdk.data.AnalyticsClient
+import handbook.android.assignments.analyticssdk.data.DemoEvents
+import handbook.android.assignments.analyticssdk.domain.Event
+import handbook.android.shared.domain.description
 import handbook.android.shared.id
-import handbook.assignments.analyticssdk.AnalyticsClient
-import handbook.assignments.analyticssdk.Event
-import handbook.shared.description
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

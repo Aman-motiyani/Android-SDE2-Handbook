@@ -1,6 +1,5 @@
 package handbook.android.assignments.shoppingnavigation.ui
 
-import handbook.android.assignments.shoppingnavigation.viewmodel.NavigationViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.items
@@ -16,12 +15,13 @@ import androidx.navigation.compose.*
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import handbook.android.assignments.shoppingnavigation.domain.Destination
+import handbook.android.assignments.shoppingnavigation.domain.route
+import handbook.android.assignments.shoppingnavigation.viewmodel.NavigationViewModel
 import handbook.android.shared.DemoColumn
 import handbook.android.shared.id
 import handbook.android.shared.money
-import handbook.assignments.shoppingcart.CartState
-import handbook.assignments.shoppingnavigation.Destination
-import handbook.assignments.shoppingnavigation.route
+import handbook.android.shared.shopping.CartState
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

@@ -1,6 +1,5 @@
 package handbook.android.assignments.drawingcanvas.ui
 
-import handbook.android.assignments.drawingcanvas.viewmodel.DrawingViewModel
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
@@ -14,7 +13,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import handbook.assignments.drawingcanvas.Point
+import handbook.android.assignments.drawingcanvas.domain.Point
+import handbook.android.assignments.drawingcanvas.viewmodel.DrawingViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

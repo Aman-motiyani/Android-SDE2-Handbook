@@ -2,8 +2,8 @@ package handbook.android.assignments.realtimedashboard.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.realtimedashboard.Metric
-import handbook.assignments.realtimedashboard.liveMetrics
+import handbook.android.assignments.realtimedashboard.domain.Metric
+import handbook.android.assignments.realtimedashboard.domain.liveMetrics
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

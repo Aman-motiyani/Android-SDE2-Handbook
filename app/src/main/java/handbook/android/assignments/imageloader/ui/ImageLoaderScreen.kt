@@ -1,6 +1,5 @@
 package handbook.android.assignments.imageloader.ui
 
-import handbook.android.assignments.imageloader.viewmodel.ImageLoaderViewModel
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -14,9 +13,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import handbook.android.assignments.imageloader.viewmodel.ImageLoaderViewModel
 import handbook.android.shared.DemoColumn
-import handbook.shared.attempt
-import handbook.shared.description
+import handbook.android.shared.domain.attempt
+import handbook.android.shared.domain.description
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

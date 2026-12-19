@@ -10,16 +10,19 @@ NotesRepository provides reactive filtering and sorting. Undo uses insert-if-abs
 
 ## Start here and follow the flow
 
-Start at [NotesScreen.kt](ui/NotesScreen.kt). Follow its callbacks into [NotesViewModel.kt](viewmodel/NotesViewModel.kt), then follow the core classes it calls.
+Start at [NotesScreen.kt](ui/NotesScreen.kt). Follow its callbacks into [NotesViewModel.kt](viewmodel/NotesViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** NotesScreen search/save/delete/undo → NotesViewModel → NotesRepository → DemoNotes → notes flow → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [DemoNotes.kt](data/DemoNotes.kt) | Feature-specific API, cache, or demo storage adapter |
-| [NotesScreen.kt](ui/NotesScreen.kt) | Compose screen and UI event callbacks |
-| [NotesViewModel.kt](viewmodel/NotesViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [NotesRepository.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/notes/NotesRepository.kt) | Kotlin reference models and behavior |
+| [DemoNotes.kt](data/DemoNotes.kt) | Feature repository, transport or persistence adapter |
+| [NotesRepository.kt](data/NotesRepository.kt) | Feature repository, transport or persistence adapter |
+| [NotesModels.kt](domain/NotesModels.kt) | Feature models, contracts and business rules |
+| [NotesScreen.kt](ui/NotesScreen.kt) | Compose screen and UI callbacks |
+| [NotesViewModel.kt](viewmodel/NotesViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -27,13 +30,13 @@ Create a note, edit it, search by text, change the sort setting, then delete and
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 10-11.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [NotesRepository.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/notes/NotesRepository.kt)
+**Reference Kotlin:** [NotesRepository.kt](data/NotesRepository.kt)
 
 **Compose demo:** [NotesScreen.kt](ui/NotesScreen.kt). See the coverage report for remaining integrations.
 

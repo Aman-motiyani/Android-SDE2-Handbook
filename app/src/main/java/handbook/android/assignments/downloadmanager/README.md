@@ -10,15 +10,18 @@ TransferManager limits active work, updates progress, and supports pause/cancel/
 
 ## Start here and follow the flow
 
-Start at [DownloadScreen.kt](ui/DownloadScreen.kt). Follow its callbacks into [DownloadViewModel.kt](viewmodel/DownloadViewModel.kt), then follow the core classes it calls.
+Start at [DownloadScreen.kt](ui/DownloadScreen.kt). Follow its callbacks into [DownloadViewModel.kt](viewmodel/DownloadViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** DownloadScreen queue/pause/cancel → DownloadViewModel → TransferManager → simulated progress → shared TransferContent.
 
 | File | Responsibility |
 | --- | --- |
-| [DownloadScreen.kt](ui/DownloadScreen.kt) | Compose screen and UI event callbacks |
-| [DownloadViewModel.kt](viewmodel/DownloadViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [TransferManager.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/downloadmanager/TransferManager.kt) | Kotlin reference models and behavior |
+| [DownloadRepository.kt](data/DownloadRepository.kt) | Feature repository, transport or persistence adapter |
+| [DownloadScreen.kt](ui/DownloadScreen.kt) | Compose screen and UI callbacks |
+| [DownloadViewModel.kt](viewmodel/DownloadViewModel.kt) | Feature state and scoped UI actions |
+| [TransferManager.kt](../../shared/transfers/TransferManager.kt) | Common engine reused by assignments; feature repository owns its instance |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +29,13 @@ Queue three tasks, observe that only two run concurrently, pause or cancel one, 
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 8-9.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [TransferManager.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/downloadmanager/TransferManager.kt)
+**Reference Kotlin:** [TransferManager.kt](../../shared/transfers/TransferManager.kt)
 
 **Compose demo:** [DownloadScreen.kt](ui/DownloadScreen.kt). See the coverage report for remaining integrations.
 

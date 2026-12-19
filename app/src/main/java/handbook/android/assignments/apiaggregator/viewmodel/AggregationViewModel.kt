@@ -2,8 +2,8 @@ package handbook.android.assignments.apiaggregator.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.apiaggregator.Section
-import handbook.assignments.apiaggregator.dashboard
+import handbook.android.assignments.apiaggregator.domain.Section
+import handbook.android.assignments.apiaggregator.domain.dashboard
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

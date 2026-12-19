@@ -11,7 +11,7 @@ A single study repository for the 20 assignments in the supplied syllabus: Kotli
 - [Implementation coverage and gaps](docs/Coverage.md)
 - [Build and verification status](docs/Verification.md)
 
-Each chapter contains the problem, architecture, code references, implementation explanation, edge cases, testing guidance, advanced scenarios, 10 interview questions with answers, and revision notes. All 20 demos are reachable from a single Compose launcher. The source uses one Android app and one JVM core module rather than duplicating Gradle setup 20 times. Several demos deliberately use in-memory or simulated adapters; see coverage before treating them as finished solutions.
+Each chapter contains the problem, architecture, code references, implementation explanation, edge cases, testing guidance, advanced scenarios, 10 interview questions with answers, and revision notes. All 20 demos are reachable from a single Compose launcher. The source uses one Android app with self-contained feature folders. Several demos deliberately use in-memory or simulated adapters; see coverage before treating them as finished solutions.
 
 ## Repository layout
 
@@ -28,25 +28,25 @@ app/src/main/java/handbook/android/
       README.md
       ui/BookingScreen.kt
       viewmodel/BookingViewModel.kt
+      domain/BookingService.kt
     chat/
       README.md
       ui/ChatScreen.kt
       viewmodel/ChatViewModel.kt
+      data/ChatRepository.kt
       data/DemoMessages.kt
+      domain/ChatModels.kt
     musicplayer/
       README.md
       ui/MusicScreen.kt
       playback/PlaybackService.kt
     ...
-core/src/main/kotlin/handbook/
-  shared/
-  assignments/ticketbooking/BookingService.kt
-core/src/test/kotlin/handbook/assignments/
+app/src/test/java/handbook/android/assignments/
   ticketbooking/BookingServiceTests.kt
 docs/Assignments.md
 ```
 
-Each named feature guide explains what the assignment is, what the implementation solves, the role of each source file, the screen-to-state flow, how to try it, edge cases, tests, remaining work, and ten interview questions with answers. The core module keeps Android-independent logic testable. The existing regression tests stay under the normal JVM test source root. Gradle uses its standard source roots; there are no custom assignment source directories.
+Each named feature guide explains what the assignment is, what the implementation solves, the role of each source file, the screen-to-state flow, how to try it, edge cases, tests, remaining work, and ten interview questions with answers. Repositories, adapters, models and business rules live inside their owning assignment under `data/` and `domain/`, alongside its UI and ViewModel. Only code used by multiple assignments lives in [shared](app/src/main/java/handbook/android/shared/README.md). The regression tests live under the standard app unit-test source root. Gradle uses its standard source roots; there are no custom assignment source directories.
 
 The launcher lists the assignments by name. `MainActivity` creates the shared container and launches the app. Feature packages own their screens and ViewModels (or the playback service), with shared UI helpers outside the assignments.
 
@@ -55,7 +55,7 @@ The launcher lists the assignments by name. `MainActivity` creates the shared co
 Open the repository in Android Studio with JDK 17 and SDK 35. Use Gradle 8.9 (the wrapper is not bundled), sync and run `app`. From the terminal:
 
 ```sh
-gradle :core:test :app:assembleDebug :app:testDebugUnitTest
+gradle :app:assembleDebug :app:testDebugUnitTest
 ```
 
 The assignment refactor has been built with JDK 17, Android SDK 35, and Gradle 8.11.1: JVM regression tests and the debug APK build pass. The smoke runner also covers all 20 assignments. Device behavior and live integrations still require emulator/device verification; see [verification](docs/Verification.md).

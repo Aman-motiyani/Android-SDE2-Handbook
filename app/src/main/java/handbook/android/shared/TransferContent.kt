@@ -7,8 +7,8 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import handbook.assignments.downloadmanager.Transfer
-import handbook.assignments.downloadmanager.TransferStatus
+import handbook.android.shared.transfers.Transfer
+import handbook.android.shared.transfers.TransferStatus
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

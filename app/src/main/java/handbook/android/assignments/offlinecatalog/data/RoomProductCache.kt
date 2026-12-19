@@ -1,8 +1,8 @@
 package handbook.android.assignments.offlinecatalog.data
 
 import androidx.room.*
-import handbook.assignments.offlinecatalog.ProductCache
-import handbook.shared.Product
+import handbook.android.assignments.offlinecatalog.domain.ProductCache
+import handbook.android.shared.domain.Product
 import kotlinx.coroutines.flow.map
 
 @Entity(tableName = "products")

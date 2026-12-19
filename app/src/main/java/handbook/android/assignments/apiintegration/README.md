@@ -10,16 +10,20 @@ The Retrofit adapter maps remote prices into minor currency units. ProductStore 
 
 ## Start here and follow the flow
 
-Start at [ProductsScreen.kt](ui/ProductsScreen.kt). Follow its callbacks into [ProductsViewModel.kt](viewmodel/ProductsViewModel.kt), then follow the core classes it calls.
+Start at [ProductsScreen.kt](ui/ProductsScreen.kt). Follow its callbacks into [ProductsViewModel.kt](viewmodel/ProductsViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** ProductApi → ProductSource → ProductRepository → ProductStore.state → ProductsViewModel → ProductsScreen.
 
 | File | Responsibility |
 | --- | --- |
-| [ProductApi.kt](data/ProductApi.kt) | Feature-specific API, cache, or demo storage adapter |
-| [ProductsScreen.kt](ui/ProductsScreen.kt) | Compose screen and UI event callbacks |
-| [ProductsViewModel.kt](viewmodel/ProductsViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ProductStore.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/apiintegration/ProductStore.kt) | Kotlin reference models and behavior |
+| [ProductApi.kt](data/ProductApi.kt) | Feature repository, transport or persistence adapter |
+| [ProductRepository.kt](data/ProductRepository.kt) | Feature API repository |
+| [Resource.kt](domain/Resource.kt) | API loading, success and error model |
+| [ProductStore.kt](domain/ProductStore.kt) | Feature refresh rules and state |
+| [ProductsScreen.kt](ui/ProductsScreen.kt) | Compose screen and UI callbacks |
+| [ProductsViewModel.kt](viewmodel/ProductsViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -27,13 +31,13 @@ Open the screen, pull to refresh, and observe the loading indicator and product 
 
 ## Testing and current limits
 
-The existing regression tests are in [ProductStoreTests.kt](../../../../../../../../core/src/test/kotlin/handbook/assignments/apiintegration/ProductStoreTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [ProductStoreTests.kt](../../../../../../test/java/handbook/android/assignments/apiintegration/ProductStoreTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 3.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ProductStore.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/apiintegration/ProductStore.kt)
+**Reference Kotlin:** [ProductStore.kt](domain/ProductStore.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -53,7 +57,7 @@ Simulate HTTP 500 after a success; assert old list remains. Delay network and tr
 
 ## SDE-2 extensions and remaining work
 
-Distinguish first load from refresh; map HTTP/network/parse failures into typed errors; consider offline cache for process death. A true retry policy should use bounded exponential backoff and only transient errors. Missing: live API integration and Android compilation not verified here.
+Distinguish first load from refresh; map HTTP/network/parse failures into typed errors; consider offline cache for process death. A true retry policy should use bounded exponential backoff and only transient errors. Live API behavior still needs device verification; Android compilation is covered by the build checks.
 
 ## Interview questions and answers
 

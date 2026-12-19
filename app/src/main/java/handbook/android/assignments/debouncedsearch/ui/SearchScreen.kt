@@ -1,6 +1,5 @@
 package handbook.android.assignments.debouncedsearch.ui
 
-import handbook.android.assignments.debouncedsearch.viewmodel.SearchViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
@@ -11,8 +10,9 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import handbook.android.assignments.debouncedsearch.viewmodel.SearchViewModel
 import handbook.android.shared.ProductsList
-import handbook.assignments.apiintegration.ProductSource
+import handbook.android.shared.domain.ProductSource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

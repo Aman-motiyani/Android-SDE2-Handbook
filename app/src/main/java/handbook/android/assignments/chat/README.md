@@ -10,16 +10,19 @@ Messages have stable client IDs so retry and acknowledgement do not create dupli
 
 ## Start here and follow the flow
 
-Start at [ChatScreen.kt](ui/ChatScreen.kt). Follow its callbacks into [ChatViewModel.kt](viewmodel/ChatViewModel.kt), then follow the core classes it calls.
+Start at [ChatScreen.kt](ui/ChatScreen.kt). Follow its callbacks into [ChatViewModel.kt](viewmodel/ChatViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** ChatScreen send/retry/receive → ChatViewModel → ChatRepository → DemoMessages + fake transport → message flow → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [DemoMessages.kt](data/DemoMessages.kt) | Feature-specific API, cache, or demo storage adapter |
-| [ChatScreen.kt](ui/ChatScreen.kt) | Compose screen and UI event callbacks |
-| [ChatViewModel.kt](viewmodel/ChatViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ChatRepository.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/chat/ChatRepository.kt) | Kotlin reference models and behavior |
+| [ChatRepository.kt](data/ChatRepository.kt) | Feature repository, transport or persistence adapter |
+| [DemoMessages.kt](data/DemoMessages.kt) | Feature repository, transport or persistence adapter |
+| [ChatModels.kt](domain/ChatModels.kt) | Feature models, contracts and business rules |
+| [ChatScreen.kt](ui/ChatScreen.kt) | Compose screen and UI callbacks |
+| [ChatViewModel.kt](viewmodel/ChatViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -27,13 +30,13 @@ Send a normal message, then send a message beginning with ! to trigger the simul
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 8.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ChatRepository.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/chat/ChatRepository.kt)
+**Reference Kotlin:** [ChatRepository.kt](data/ChatRepository.kt)
 
 **Compose demo:** [ChatScreen.kt](ui/ChatScreen.kt). See the coverage report for remaining integrations.
 

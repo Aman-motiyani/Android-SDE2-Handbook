@@ -86,16 +86,19 @@ AnalyticsClient reads a bounded batch and removes only events that the server ex
 
 ## Start here and follow the flow
 
-Start at [AnalyticsScreen.kt](app/src/main/java/handbook/android/assignments/analyticssdk/ui/AnalyticsScreen.kt). Follow its callbacks into [AnalyticsViewModel.kt](app/src/main/java/handbook/android/assignments/analyticssdk/viewmodel/AnalyticsViewModel.kt), then follow the core classes it calls.
+Start at [AnalyticsScreen.kt](app/src/main/java/handbook/android/assignments/analyticssdk/ui/AnalyticsScreen.kt). Follow its callbacks into [AnalyticsViewModel.kt](app/src/main/java/handbook/android/assignments/analyticssdk/viewmodel/AnalyticsViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** AnalyticsScreen log/flush → AnalyticsViewModel → AnalyticsClient → DemoEvents + simulated acknowledgement → pending/status → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [DemoEvents.kt](app/src/main/java/handbook/android/assignments/analyticssdk/data/DemoEvents.kt) | Feature-specific API, cache, or demo storage adapter |
-| [AnalyticsScreen.kt](app/src/main/java/handbook/android/assignments/analyticssdk/ui/AnalyticsScreen.kt) | Compose screen and UI event callbacks |
-| [AnalyticsViewModel.kt](app/src/main/java/handbook/android/assignments/analyticssdk/viewmodel/AnalyticsViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [AnalyticsClient.kt](core/src/main/kotlin/handbook/assignments/analyticssdk/AnalyticsClient.kt) | Kotlin reference models and behavior |
+| [AnalyticsClient.kt](app/src/main/java/handbook/android/assignments/analyticssdk/data/AnalyticsClient.kt) | Feature repository, transport or persistence adapter |
+| [DemoEvents.kt](app/src/main/java/handbook/android/assignments/analyticssdk/data/DemoEvents.kt) | Feature repository, transport or persistence adapter |
+| [AnalyticsModels.kt](app/src/main/java/handbook/android/assignments/analyticssdk/domain/AnalyticsModels.kt) | Feature models, contracts and business rules |
+| [AnalyticsScreen.kt](app/src/main/java/handbook/android/assignments/analyticssdk/ui/AnalyticsScreen.kt) | Compose screen and UI callbacks |
+| [AnalyticsViewModel.kt](app/src/main/java/handbook/android/assignments/analyticssdk/viewmodel/AnalyticsViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -103,13 +106,13 @@ Log several events and choose Flush batch of 3. Observe pending count and the ac
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 11-12.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [AnalyticsClient.kt](core/src/main/kotlin/handbook/assignments/analyticssdk/AnalyticsClient.kt)
+**Reference Kotlin:** [AnalyticsClient.kt](app/src/main/java/handbook/android/assignments/analyticssdk/data/AnalyticsClient.kt)
 
 **Compose demo:** [AnalyticsScreen.kt](app/src/main/java/handbook/android/assignments/analyticssdk/ui/AnalyticsScreen.kt). See the coverage report for remaining integrations.
 
@@ -179,6 +182,7 @@ Seed more than batch size, mock partial ack and errors, assert selected IDs, ret
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Multi-Source API Aggregator
@@ -193,15 +197,17 @@ The dashboard flow emits per-source loading/data/error results and contains indi
 
 ## Start here and follow the flow
 
-Start at [AggregationScreen.kt](app/src/main/java/handbook/android/assignments/apiaggregator/ui/AggregationScreen.kt). Follow its callbacks into [AggregationViewModel.kt](app/src/main/java/handbook/android/assignments/apiaggregator/viewmodel/AggregationViewModel.kt), then follow the core classes it calls.
+Start at [AggregationScreen.kt](app/src/main/java/handbook/android/assignments/apiaggregator/ui/AggregationScreen.kt). Follow its callbacks into [AggregationViewModel.kt](app/src/main/java/handbook/android/assignments/apiaggregator/viewmodel/AggregationViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** AggregationScreen refresh → AggregationViewModel → dashboard independent mock sources → per-section results → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [AggregationScreen.kt](app/src/main/java/handbook/android/assignments/apiaggregator/ui/AggregationScreen.kt) | Compose screen and UI event callbacks |
-| [AggregationViewModel.kt](app/src/main/java/handbook/android/assignments/apiaggregator/viewmodel/AggregationViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [DashboardAggregator.kt](core/src/main/kotlin/handbook/assignments/apiaggregator/DashboardAggregator.kt) | Kotlin reference models and behavior |
+| [DashboardAggregator.kt](app/src/main/java/handbook/android/assignments/apiaggregator/domain/DashboardAggregator.kt) | Feature models, contracts and business rules |
+| [AggregationScreen.kt](app/src/main/java/handbook/android/assignments/apiaggregator/ui/AggregationScreen.kt) | Compose screen and UI callbacks |
+| [AggregationViewModel.kt](app/src/main/java/handbook/android/assignments/apiaggregator/viewmodel/AggregationViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -209,13 +215,13 @@ Refresh all sections. Weather succeeds, News simulates a failure, and Rates comp
 
 ## Testing and current limits
 
-The existing regression tests are in [DashboardAggregatorTests.kt](core/src/test/kotlin/handbook/assignments/apiaggregator/DashboardAggregatorTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [DashboardAggregatorTests.kt](app/src/test/java/handbook/android/assignments/apiaggregator/DashboardAggregatorTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 16-17.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [DashboardAggregator.kt](core/src/main/kotlin/handbook/assignments/apiaggregator/DashboardAggregator.kt)
+**Reference Kotlin:** [DashboardAggregator.kt](app/src/main/java/handbook/android/assignments/apiaggregator/domain/DashboardAggregator.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -283,6 +289,7 @@ Use runTest with fake sources and controlled delays; assert each starts before f
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # API Integration and UI State Management
@@ -297,16 +304,20 @@ The Retrofit adapter maps remote prices into minor currency units. ProductStore 
 
 ## Start here and follow the flow
 
-Start at [ProductsScreen.kt](app/src/main/java/handbook/android/assignments/apiintegration/ui/ProductsScreen.kt). Follow its callbacks into [ProductsViewModel.kt](app/src/main/java/handbook/android/assignments/apiintegration/viewmodel/ProductsViewModel.kt), then follow the core classes it calls.
+Start at [ProductsScreen.kt](app/src/main/java/handbook/android/assignments/apiintegration/ui/ProductsScreen.kt). Follow its callbacks into [ProductsViewModel.kt](app/src/main/java/handbook/android/assignments/apiintegration/viewmodel/ProductsViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** ProductApi → ProductSource → ProductRepository → ProductStore.state → ProductsViewModel → ProductsScreen.
 
 | File | Responsibility |
 | --- | --- |
-| [ProductApi.kt](app/src/main/java/handbook/android/assignments/apiintegration/data/ProductApi.kt) | Feature-specific API, cache, or demo storage adapter |
-| [ProductsScreen.kt](app/src/main/java/handbook/android/assignments/apiintegration/ui/ProductsScreen.kt) | Compose screen and UI event callbacks |
-| [ProductsViewModel.kt](app/src/main/java/handbook/android/assignments/apiintegration/viewmodel/ProductsViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ProductStore.kt](core/src/main/kotlin/handbook/assignments/apiintegration/ProductStore.kt) | Kotlin reference models and behavior |
+| [ProductApi.kt](app/src/main/java/handbook/android/assignments/apiintegration/data/ProductApi.kt) | Feature repository, transport or persistence adapter |
+| [ProductRepository.kt](app/src/main/java/handbook/android/assignments/apiintegration/data/ProductRepository.kt) | Feature API repository |
+| [Resource.kt](app/src/main/java/handbook/android/assignments/apiintegration/domain/Resource.kt) | API loading, success and error model |
+| [ProductStore.kt](app/src/main/java/handbook/android/assignments/apiintegration/domain/ProductStore.kt) | Feature refresh rules and state |
+| [ProductsScreen.kt](app/src/main/java/handbook/android/assignments/apiintegration/ui/ProductsScreen.kt) | Compose screen and UI callbacks |
+| [ProductsViewModel.kt](app/src/main/java/handbook/android/assignments/apiintegration/viewmodel/ProductsViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -314,13 +325,13 @@ Open the screen, pull to refresh, and observe the loading indicator and product 
 
 ## Testing and current limits
 
-The existing regression tests are in [ProductStoreTests.kt](core/src/test/kotlin/handbook/assignments/apiintegration/ProductStoreTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [ProductStoreTests.kt](app/src/test/java/handbook/android/assignments/apiintegration/ProductStoreTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 3.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ProductStore.kt](core/src/main/kotlin/handbook/assignments/apiintegration/ProductStore.kt)
+**Reference Kotlin:** [ProductStore.kt](app/src/main/java/handbook/android/assignments/apiintegration/domain/ProductStore.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -340,7 +351,7 @@ Simulate HTTP 500 after a success; assert old list remains. Delay network and tr
 
 ## SDE-2 extensions and remaining work
 
-Distinguish first load from refresh; map HTTP/network/parse failures into typed errors; consider offline cache for process death. A true retry policy should use bounded exponential backoff and only transient errors. Missing: live API integration and Android compilation not verified here.
+Distinguish first load from refresh; map HTTP/network/parse failures into typed errors; consider offline cache for process death. A true retry policy should use bounded exponential backoff and only transient errors. Live API behavior still needs device verification; Android compilation is covered by the build checks.
 
 ## Interview questions and answers
 
@@ -388,6 +399,7 @@ Inject ProductSource fakes returning data, empty data, delayed data or errors. A
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Chat Application
@@ -402,16 +414,19 @@ Messages have stable client IDs so retry and acknowledgement do not create dupli
 
 ## Start here and follow the flow
 
-Start at [ChatScreen.kt](app/src/main/java/handbook/android/assignments/chat/ui/ChatScreen.kt). Follow its callbacks into [ChatViewModel.kt](app/src/main/java/handbook/android/assignments/chat/viewmodel/ChatViewModel.kt), then follow the core classes it calls.
+Start at [ChatScreen.kt](app/src/main/java/handbook/android/assignments/chat/ui/ChatScreen.kt). Follow its callbacks into [ChatViewModel.kt](app/src/main/java/handbook/android/assignments/chat/viewmodel/ChatViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** ChatScreen send/retry/receive → ChatViewModel → ChatRepository → DemoMessages + fake transport → message flow → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [DemoMessages.kt](app/src/main/java/handbook/android/assignments/chat/data/DemoMessages.kt) | Feature-specific API, cache, or demo storage adapter |
-| [ChatScreen.kt](app/src/main/java/handbook/android/assignments/chat/ui/ChatScreen.kt) | Compose screen and UI event callbacks |
-| [ChatViewModel.kt](app/src/main/java/handbook/android/assignments/chat/viewmodel/ChatViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ChatRepository.kt](core/src/main/kotlin/handbook/assignments/chat/ChatRepository.kt) | Kotlin reference models and behavior |
+| [ChatRepository.kt](app/src/main/java/handbook/android/assignments/chat/data/ChatRepository.kt) | Feature repository, transport or persistence adapter |
+| [DemoMessages.kt](app/src/main/java/handbook/android/assignments/chat/data/DemoMessages.kt) | Feature repository, transport or persistence adapter |
+| [ChatModels.kt](app/src/main/java/handbook/android/assignments/chat/domain/ChatModels.kt) | Feature models, contracts and business rules |
+| [ChatScreen.kt](app/src/main/java/handbook/android/assignments/chat/ui/ChatScreen.kt) | Compose screen and UI callbacks |
+| [ChatViewModel.kt](app/src/main/java/handbook/android/assignments/chat/viewmodel/ChatViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -419,13 +434,13 @@ Send a normal message, then send a message beginning with ! to trigger the simul
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 8.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ChatRepository.kt](core/src/main/kotlin/handbook/assignments/chat/ChatRepository.kt)
+**Reference Kotlin:** [ChatRepository.kt](app/src/main/java/handbook/android/assignments/chat/data/ChatRepository.kt)
 
 **Compose demo:** [ChatScreen.kt](app/src/main/java/handbook/android/assignments/chat/ui/ChatScreen.kt). See the coverage report for remaining integrations.
 
@@ -495,6 +510,7 @@ Connection disconnected does not imply every message failed; each message has in
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Search with Debounce
@@ -509,15 +525,17 @@ SavedStateHandle retains the query. The search pipeline trims input, waits for a
 
 ## Start here and follow the flow
 
-Start at [SearchScreen.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/ui/SearchScreen.kt). Follow its callbacks into [SearchViewModel.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/viewmodel/SearchViewModel.kt), then follow the core classes it calls.
+Start at [SearchScreen.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/ui/SearchScreen.kt). Follow its callbacks into [SearchViewModel.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/viewmodel/SearchViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** SearchScreen.query → SavedStateHandle → searchStates (debounce/cancel) → SearchViewModel.state → ProductsList.
 
 | File | Responsibility |
 | --- | --- |
-| [SearchScreen.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/ui/SearchScreen.kt) | Compose screen and UI event callbacks |
-| [SearchViewModel.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/viewmodel/SearchViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [SearchPipeline.kt](core/src/main/kotlin/handbook/assignments/debouncedsearch/SearchPipeline.kt) | Kotlin reference models and behavior |
+| [SearchPipeline.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/domain/SearchPipeline.kt) | Feature models, contracts and business rules |
+| [SearchScreen.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/ui/SearchScreen.kt) | Compose screen and UI callbacks |
+| [SearchViewModel.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/viewmodel/SearchViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -525,13 +543,13 @@ Type several characters quickly, change the query while a search is running, the
 
 ## Testing and current limits
 
-The existing regression tests are in [SearchPipelineTests.kt](core/src/test/kotlin/handbook/assignments/debouncedsearch/SearchPipelineTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [SearchPipelineTests.kt](app/src/test/java/handbook/android/assignments/debouncedsearch/SearchPipelineTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 3-4.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [SearchPipeline.kt](core/src/main/kotlin/handbook/assignments/debouncedsearch/SearchPipeline.kt)
+**Reference Kotlin:** [SearchPipeline.kt](app/src/main/java/handbook/android/assignments/debouncedsearch/domain/SearchPipeline.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -599,6 +617,7 @@ Advance virtual time by 399 ms and check no request; advance one more millisecon
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Download Manager
@@ -613,15 +632,18 @@ TransferManager limits active work, updates progress, and supports pause/cancel/
 
 ## Start here and follow the flow
 
-Start at [DownloadScreen.kt](app/src/main/java/handbook/android/assignments/downloadmanager/ui/DownloadScreen.kt). Follow its callbacks into [DownloadViewModel.kt](app/src/main/java/handbook/android/assignments/downloadmanager/viewmodel/DownloadViewModel.kt), then follow the core classes it calls.
+Start at [DownloadScreen.kt](app/src/main/java/handbook/android/assignments/downloadmanager/ui/DownloadScreen.kt). Follow its callbacks into [DownloadViewModel.kt](app/src/main/java/handbook/android/assignments/downloadmanager/viewmodel/DownloadViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** DownloadScreen queue/pause/cancel → DownloadViewModel → TransferManager → simulated progress → shared TransferContent.
 
 | File | Responsibility |
 | --- | --- |
-| [DownloadScreen.kt](app/src/main/java/handbook/android/assignments/downloadmanager/ui/DownloadScreen.kt) | Compose screen and UI event callbacks |
-| [DownloadViewModel.kt](app/src/main/java/handbook/android/assignments/downloadmanager/viewmodel/DownloadViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [TransferManager.kt](core/src/main/kotlin/handbook/assignments/downloadmanager/TransferManager.kt) | Kotlin reference models and behavior |
+| [DownloadRepository.kt](app/src/main/java/handbook/android/assignments/downloadmanager/data/DownloadRepository.kt) | Feature repository, transport or persistence adapter |
+| [DownloadScreen.kt](app/src/main/java/handbook/android/assignments/downloadmanager/ui/DownloadScreen.kt) | Compose screen and UI callbacks |
+| [DownloadViewModel.kt](app/src/main/java/handbook/android/assignments/downloadmanager/viewmodel/DownloadViewModel.kt) | Feature state and scoped UI actions |
+| [TransferManager.kt](app/src/main/java/handbook/android/shared/transfers/TransferManager.kt) | Common engine reused by assignments; feature repository owns its instance |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -629,13 +651,13 @@ Queue three tasks, observe that only two run concurrently, pause or cancel one, 
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 8-9.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [TransferManager.kt](core/src/main/kotlin/handbook/assignments/downloadmanager/TransferManager.kt)
+**Reference Kotlin:** [TransferManager.kt](app/src/main/java/handbook/android/shared/transfers/TransferManager.kt)
 
 **Compose demo:** [DownloadScreen.kt](app/src/main/java/handbook/android/assignments/downloadmanager/ui/DownloadScreen.kt). See the coverage report for remaining integrations.
 
@@ -705,6 +727,7 @@ Emit on meaningful byte/time intervals, keeping exact internal count; frequent p
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Custom Drawing Canvas
@@ -719,15 +742,17 @@ The screen records points from drag gestures and draws the current gesture separ
 
 ## Start here and follow the flow
 
-Start at [DrawingScreen.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/ui/DrawingScreen.kt). Follow its callbacks into [DrawingViewModel.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/viewmodel/DrawingViewModel.kt), then follow the core classes it calls.
+Start at [DrawingScreen.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/ui/DrawingScreen.kt). Follow its callbacks into [DrawingViewModel.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/viewmodel/DrawingViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** DrawingScreen drag gesture → DrawingViewModel → Drawing.add/undo/redo/clear → drawing flow → Canvas.
 
 | File | Responsibility |
 | --- | --- |
-| [DrawingScreen.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/ui/DrawingScreen.kt) | Compose screen and UI event callbacks |
-| [DrawingViewModel.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/viewmodel/DrawingViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [Drawing.kt](core/src/main/kotlin/handbook/assignments/drawingcanvas/Drawing.kt) | Kotlin reference models and behavior |
+| [Drawing.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/domain/Drawing.kt) | Feature models, contracts and business rules |
+| [DrawingScreen.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/ui/DrawingScreen.kt) | Compose screen and UI callbacks |
+| [DrawingViewModel.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/viewmodel/DrawingViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -735,13 +760,13 @@ Draw multiple strokes, undo and redo them, clear the canvas, then undo the clear
 
 ## Testing and current limits
 
-The existing regression tests are in [DrawingTests.kt](core/src/test/kotlin/handbook/assignments/drawingcanvas/DrawingTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [DrawingTests.kt](app/src/test/java/handbook/android/assignments/drawingcanvas/DrawingTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 15-16.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [Drawing.kt](core/src/main/kotlin/handbook/assignments/drawingcanvas/Drawing.kt)
+**Reference Kotlin:** [Drawing.kt](app/src/main/java/handbook/android/assignments/drawingcanvas/domain/Drawing.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -809,6 +834,7 @@ Deterministic undo/redo/clear/erase invariants, history bounds and coordinate ma
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Custom Image Loader
@@ -823,16 +849,18 @@ The loader shares in-flight work for identical URLs and caches encoded bytes. Th
 
 ## Start here and follow the flow
 
-Start at [ImageLoaderScreen.kt](app/src/main/java/handbook/android/assignments/imageloader/ui/ImageLoaderScreen.kt). Follow its callbacks into [ImageLoaderViewModel.kt](app/src/main/java/handbook/android/assignments/imageloader/viewmodel/ImageLoaderViewModel.kt), then follow the core classes it calls.
+Start at [ImageLoaderScreen.kt](app/src/main/java/handbook/android/assignments/imageloader/ui/ImageLoaderScreen.kt). Follow its callbacks into [ImageLoaderViewModel.kt](app/src/main/java/handbook/android/assignments/imageloader/viewmodel/ImageLoaderViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** ImageLoaderScreen URL → ImageLoaderViewModel.bitmap → ImageBytesLoader → memory cache / ImageDisk / HTTP → decoded bitmap → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [ImageDisk.kt](app/src/main/java/handbook/android/assignments/imageloader/data/ImageDisk.kt) | Feature-specific API, cache, or demo storage adapter |
-| [ImageLoaderScreen.kt](app/src/main/java/handbook/android/assignments/imageloader/ui/ImageLoaderScreen.kt) | Compose screen and UI event callbacks |
-| [ImageLoaderViewModel.kt](app/src/main/java/handbook/android/assignments/imageloader/viewmodel/ImageLoaderViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ImageBytesLoader.kt](core/src/main/kotlin/handbook/assignments/imageloader/ImageBytesLoader.kt) | Kotlin reference models and behavior |
+| [ImageBytesLoader.kt](app/src/main/java/handbook/android/assignments/imageloader/data/ImageBytesLoader.kt) | Feature repository, transport or persistence adapter |
+| [ImageDisk.kt](app/src/main/java/handbook/android/assignments/imageloader/data/ImageDisk.kt) | Feature repository, transport or persistence adapter |
+| [ImageLoaderScreen.kt](app/src/main/java/handbook/android/assignments/imageloader/ui/ImageLoaderScreen.kt) | Compose screen and UI callbacks |
+| [ImageLoaderViewModel.kt](app/src/main/java/handbook/android/assignments/imageloader/viewmodel/ImageLoaderViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -840,13 +868,13 @@ Enter an HTTPS image URL and choose Load twice. Both views request the same URL;
 
 ## Testing and current limits
 
-The existing regression tests are in [ImageCacheTests.kt](core/src/test/kotlin/handbook/assignments/imageloader/ImageCacheTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [ImageCacheTests.kt](app/src/test/java/handbook/android/assignments/imageloader/ImageCacheTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 6-7.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ImageBytesLoader.kt](core/src/main/kotlin/handbook/assignments/imageloader/ImageBytesLoader.kt)
+**Reference Kotlin:** [ImageBytesLoader.kt](app/src/main/java/handbook/android/assignments/imageloader/data/ImageBytesLoader.kt)
 
 **Compose demo:** [ImageLoaderScreen.kt](app/src/main/java/handbook/android/assignments/imageloader/ui/ImageLoaderScreen.kt). See the coverage report for remaining integrations.
 
@@ -916,6 +944,7 @@ Robust lifecycle handling, caching policies, bitmap transformations, decoding, p
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Pagination and Infinite Scrolling
@@ -930,15 +959,17 @@ Pager tracks the next page, busy/end/error state, removes duplicate products, an
 
 ## Start here and follow the flow
 
-Start at [PaginationScreen.kt](app/src/main/java/handbook/android/assignments/infinitepagination/ui/PaginationScreen.kt). Follow its callbacks into [PaginationViewModel.kt](app/src/main/java/handbook/android/assignments/infinitepagination/viewmodel/PaginationViewModel.kt), then follow the core classes it calls.
+Start at [PaginationScreen.kt](app/src/main/java/handbook/android/assignments/infinitepagination/ui/PaginationScreen.kt). Follow its callbacks into [PaginationViewModel.kt](app/src/main/java/handbook/android/assignments/infinitepagination/viewmodel/PaginationViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** PaginationScreen scroll/refresh → PaginationViewModel → Pager.load → PageState → pagination content.
 
 | File | Responsibility |
 | --- | --- |
-| [PaginationScreen.kt](app/src/main/java/handbook/android/assignments/infinitepagination/ui/PaginationScreen.kt) | Compose screen and UI event callbacks |
-| [PaginationViewModel.kt](app/src/main/java/handbook/android/assignments/infinitepagination/viewmodel/PaginationViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [Pager.kt](core/src/main/kotlin/handbook/assignments/infinitepagination/Pager.kt) | Kotlin reference models and behavior |
+| [Pager.kt](app/src/main/java/handbook/android/assignments/infinitepagination/domain/Pager.kt) | Feature models, contracts and business rules |
+| [PaginationScreen.kt](app/src/main/java/handbook/android/assignments/infinitepagination/ui/PaginationScreen.kt) | Compose screen and UI callbacks |
+| [PaginationViewModel.kt](app/src/main/java/handbook/android/assignments/infinitepagination/viewmodel/PaginationViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -946,13 +977,13 @@ Scroll toward the end of the feed to load another page, then pull to refresh. In
 
 ## Testing and current limits
 
-The existing regression tests are in [PagerTests.kt](core/src/test/kotlin/handbook/assignments/infinitepagination/PagerTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [PagerTests.kt](app/src/test/java/handbook/android/assignments/infinitepagination/PagerTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 4-5.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [Pager.kt](core/src/main/kotlin/handbook/assignments/infinitepagination/Pager.kt)
+**Reference Kotlin:** [Pager.kt](app/src/main/java/handbook/android/assignments/infinitepagination/domain/Pager.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -1020,6 +1051,7 @@ It manages refresh/append/prepend, invalidation, load states, retries and page l
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Location Tracking
@@ -1034,15 +1066,17 @@ The core filters duplicate or inaccurate points. The ViewModel toggles collectio
 
 ## Start here and follow the flow
 
-Start at [LocationScreen.kt](app/src/main/java/handbook/android/assignments/locationtracking/ui/LocationScreen.kt). Follow its callbacks into [LocationViewModel.kt](app/src/main/java/handbook/android/assignments/locationtracking/viewmodel/LocationViewModel.kt), then follow the core classes it calls.
+Start at [LocationScreen.kt](app/src/main/java/handbook/android/assignments/locationtracking/ui/LocationScreen.kt). Follow its callbacks into [LocationViewModel.kt](app/src/main/java/handbook/android/assignments/locationtracking/viewmodel/LocationViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** LocationScreen toggle → LocationViewModel → simulated coordinates → filteredLocations → history flow → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [LocationScreen.kt](app/src/main/java/handbook/android/assignments/locationtracking/ui/LocationScreen.kt) | Compose screen and UI event callbacks |
-| [LocationViewModel.kt](app/src/main/java/handbook/android/assignments/locationtracking/viewmodel/LocationViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [LocationFilter.kt](core/src/main/kotlin/handbook/assignments/locationtracking/LocationFilter.kt) | Kotlin reference models and behavior |
+| [LocationFilter.kt](app/src/main/java/handbook/android/assignments/locationtracking/domain/LocationFilter.kt) | Feature models, contracts and business rules |
+| [LocationScreen.kt](app/src/main/java/handbook/android/assignments/locationtracking/ui/LocationScreen.kt) | Compose screen and UI callbacks |
+| [LocationViewModel.kt](app/src/main/java/handbook/android/assignments/locationtracking/viewmodel/LocationViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1050,13 +1084,13 @@ Start tracking to generate points, inspect the history, and stop tracking. Read 
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 14-15.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [LocationFilter.kt](core/src/main/kotlin/handbook/assignments/locationtracking/LocationFilter.kt)
+**Reference Kotlin:** [LocationFilter.kt](app/src/main/java/handbook/android/assignments/locationtracking/domain/LocationFilter.kt)
 
 **Compose demo:** [LocationScreen.kt](app/src/main/java/handbook/android/assignments/locationtracking/ui/LocationScreen.kt). See the coverage report for remaining integrations.
 
@@ -1126,6 +1160,7 @@ Inject deterministic Flow of synthetic points and permission state; test filteri
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Music Player
@@ -1146,9 +1181,11 @@ Start at [MusicScreen.kt](app/src/main/java/handbook/android/assignments/musicpl
 
 | File | Responsibility |
 | --- | --- |
-| [PlaybackService.kt](app/src/main/java/handbook/android/assignments/musicplayer/playback/PlaybackService.kt) | Owns the Media3 player and session lifecycle |
-| [MusicScreen.kt](app/src/main/java/handbook/android/assignments/musicplayer/ui/MusicScreen.kt) | Compose screen and UI event callbacks |
-| [PlayerState.kt](core/src/main/kotlin/handbook/assignments/musicplayer/PlayerState.kt) | Kotlin reference models and behavior |
+| [PlayerState.kt](app/src/main/java/handbook/android/assignments/musicplayer/domain/PlayerState.kt) | Feature models, contracts and business rules |
+| [PlaybackService.kt](app/src/main/java/handbook/android/assignments/musicplayer/playback/PlaybackService.kt) | Feature playback service |
+| [MusicScreen.kt](app/src/main/java/handbook/android/assignments/musicplayer/ui/MusicScreen.kt) | Compose screen and UI callbacks |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1156,13 +1193,13 @@ Select local audio documents, play/pause, seek, and move between tracks. This fl
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 13-14.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [PlayerState.kt](core/src/main/kotlin/handbook/assignments/musicplayer/PlayerState.kt)
+**Reference Kotlin:** [PlayerState.kt](app/src/main/java/handbook/android/assignments/musicplayer/domain/PlayerState.kt)
 
 **Compose demo:** [MusicScreen.kt](app/src/main/java/handbook/android/assignments/musicplayer/ui/MusicScreen.kt). See the coverage report for remaining integrations.
 
@@ -1232,6 +1269,7 @@ No. OS restrictions still apply; user-initiated playback and correctly declared 
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Notes Application
@@ -1246,16 +1284,19 @@ NotesRepository provides reactive filtering and sorting. Undo uses insert-if-abs
 
 ## Start here and follow the flow
 
-Start at [NotesScreen.kt](app/src/main/java/handbook/android/assignments/notes/ui/NotesScreen.kt). Follow its callbacks into [NotesViewModel.kt](app/src/main/java/handbook/android/assignments/notes/viewmodel/NotesViewModel.kt), then follow the core classes it calls.
+Start at [NotesScreen.kt](app/src/main/java/handbook/android/assignments/notes/ui/NotesScreen.kt). Follow its callbacks into [NotesViewModel.kt](app/src/main/java/handbook/android/assignments/notes/viewmodel/NotesViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** NotesScreen search/save/delete/undo → NotesViewModel → NotesRepository → DemoNotes → notes flow → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [DemoNotes.kt](app/src/main/java/handbook/android/assignments/notes/data/DemoNotes.kt) | Feature-specific API, cache, or demo storage adapter |
-| [NotesScreen.kt](app/src/main/java/handbook/android/assignments/notes/ui/NotesScreen.kt) | Compose screen and UI event callbacks |
-| [NotesViewModel.kt](app/src/main/java/handbook/android/assignments/notes/viewmodel/NotesViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [NotesRepository.kt](core/src/main/kotlin/handbook/assignments/notes/NotesRepository.kt) | Kotlin reference models and behavior |
+| [DemoNotes.kt](app/src/main/java/handbook/android/assignments/notes/data/DemoNotes.kt) | Feature repository, transport or persistence adapter |
+| [NotesRepository.kt](app/src/main/java/handbook/android/assignments/notes/data/NotesRepository.kt) | Feature repository, transport or persistence adapter |
+| [NotesModels.kt](app/src/main/java/handbook/android/assignments/notes/domain/NotesModels.kt) | Feature models, contracts and business rules |
+| [NotesScreen.kt](app/src/main/java/handbook/android/assignments/notes/ui/NotesScreen.kt) | Compose screen and UI callbacks |
+| [NotesViewModel.kt](app/src/main/java/handbook/android/assignments/notes/viewmodel/NotesViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1263,13 +1304,13 @@ Create a note, edit it, search by text, change the sort setting, then delete and
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 10-11.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [NotesRepository.kt](core/src/main/kotlin/handbook/assignments/notes/NotesRepository.kt)
+**Reference Kotlin:** [NotesRepository.kt](app/src/main/java/handbook/android/assignments/notes/data/NotesRepository.kt)
 
 **Compose demo:** [NotesScreen.kt](app/src/main/java/handbook/android/assignments/notes/ui/NotesScreen.kt). See the coverage report for remaining integrations.
 
@@ -1339,6 +1380,7 @@ Their lifecycle and state responsibilities differ. Shared repository synchronize
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Notification and Reminder System
@@ -1353,15 +1395,18 @@ ReminderRepository coordinates storage and a scheduler. The Android demo impleme
 
 ## Start here and follow the flow
 
-Start at [RemindersScreen.kt](app/src/main/java/handbook/android/assignments/notifications/ui/RemindersScreen.kt). Follow its callbacks into [RemindersViewModel.kt](app/src/main/java/handbook/android/assignments/notifications/viewmodel/RemindersViewModel.kt), then follow the core classes it calls.
+Start at [RemindersScreen.kt](app/src/main/java/handbook/android/assignments/notifications/ui/RemindersScreen.kt). Follow its callbacks into [RemindersViewModel.kt](app/src/main/java/handbook/android/assignments/notifications/viewmodel/RemindersViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** RemindersScreen save/edit/delete → RemindersViewModel → ReminderRepository → in-memory store and scheduler → rows/fired flows → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [RemindersScreen.kt](app/src/main/java/handbook/android/assignments/notifications/ui/RemindersScreen.kt) | Compose screen and UI event callbacks |
-| [RemindersViewModel.kt](app/src/main/java/handbook/android/assignments/notifications/viewmodel/RemindersViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ReminderRepository.kt](core/src/main/kotlin/handbook/assignments/notifications/ReminderRepository.kt) | Kotlin reference models and behavior |
+| [ReminderRepository.kt](app/src/main/java/handbook/android/assignments/notifications/data/ReminderRepository.kt) | Feature repository, transport or persistence adapter |
+| [ReminderModels.kt](app/src/main/java/handbook/android/assignments/notifications/domain/ReminderModels.kt) | Feature models, contracts and business rules |
+| [RemindersScreen.kt](app/src/main/java/handbook/android/assignments/notifications/ui/RemindersScreen.kt) | Compose screen and UI callbacks |
+| [RemindersViewModel.kt](app/src/main/java/handbook/android/assignments/notifications/viewmodel/RemindersViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1369,13 +1414,13 @@ Enter a reminder and schedule it. Wait ten seconds for an in-app Fired entry; ed
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 17-18.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ReminderRepository.kt](core/src/main/kotlin/handbook/assignments/notifications/ReminderRepository.kt)
+**Reference Kotlin:** [ReminderRepository.kt](app/src/main/java/handbook/android/assignments/notifications/data/ReminderRepository.kt)
 
 **Compose demo:** [RemindersScreen.kt](app/src/main/java/handbook/android/assignments/notifications/ui/RemindersScreen.kt). See the coverage report for remaining integrations.
 
@@ -1445,6 +1490,7 @@ Explain limitation when exactness is core, offer inexact fallback where acceptab
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Offline-First Product Catalog
@@ -1459,16 +1505,19 @@ Room is the source of the observed product list. OfflineRepository fetches new d
 
 ## Start here and follow the flow
 
-Start at [OfflineScreen.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/ui/OfflineScreen.kt). Follow its callbacks into [OfflineViewModel.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/viewmodel/OfflineViewModel.kt), then follow the core classes it calls.
+Start at [OfflineScreen.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/ui/OfflineScreen.kt). Follow its callbacks into [OfflineViewModel.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/viewmodel/OfflineViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** OfflineScreen → OfflineViewModel → OfflineRepository → ProductSource + RoomProductCache → observed products → OfflineScreen.
 
 | File | Responsibility |
 | --- | --- |
-| [RoomProductCache.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/data/RoomProductCache.kt) | Feature-specific API, cache, or demo storage adapter |
-| [OfflineScreen.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/ui/OfflineScreen.kt) | Compose screen and UI event callbacks |
-| [OfflineViewModel.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/viewmodel/OfflineViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [OfflineRepository.kt](core/src/main/kotlin/handbook/assignments/offlinecatalog/OfflineRepository.kt) | Kotlin reference models and behavior |
+| [OfflineRepository.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/data/OfflineRepository.kt) | Feature repository, transport or persistence adapter |
+| [RoomProductCache.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/data/RoomProductCache.kt) | Feature repository, transport or persistence adapter |
+| [ProductCache.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/domain/ProductCache.kt) | Feature models, contracts and business rules |
+| [OfflineScreen.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/ui/OfflineScreen.kt) | Compose screen and UI callbacks |
+| [OfflineViewModel.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/viewmodel/OfflineViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1476,13 +1525,13 @@ Load products with networking available. Reopen the screen offline after data ha
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 5-6.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [OfflineRepository.kt](core/src/main/kotlin/handbook/assignments/offlinecatalog/OfflineRepository.kt)
+**Reference Kotlin:** [OfflineRepository.kt](app/src/main/java/handbook/android/assignments/offlinecatalog/data/OfflineRepository.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -1550,6 +1599,7 @@ Verify cached stream stays unchanged on failure and updates after successful tra
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Real-Time Dashboard
@@ -1564,15 +1614,17 @@ The core merges source streams into the newest value per metric and rejects stal
 
 ## Start here and follow the flow
 
-Start at [RealtimeScreen.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/ui/RealtimeScreen.kt). Follow its callbacks into [RealtimeViewModel.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/viewmodel/RealtimeViewModel.kt), then follow the core classes it calls.
+Start at [RealtimeScreen.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/ui/RealtimeScreen.kt). Follow its callbacks into [RealtimeViewModel.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/viewmodel/RealtimeViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** RealtimeScreen pause/resume → RealtimeViewModel → mock metric streams → liveMetrics → metrics flow → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [RealtimeScreen.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/ui/RealtimeScreen.kt) | Compose screen and UI event callbacks |
-| [RealtimeViewModel.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/viewmodel/RealtimeViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [MetricStreams.kt](core/src/main/kotlin/handbook/assignments/realtimedashboard/MetricStreams.kt) | Kotlin reference models and behavior |
+| [MetricStreams.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/domain/MetricStreams.kt) | Feature models, contracts and business rules |
+| [RealtimeScreen.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/ui/RealtimeScreen.kt) | Compose screen and UI callbacks |
+| [RealtimeViewModel.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/viewmodel/RealtimeViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1580,13 +1632,13 @@ Observe CPU, Memory, and Requests changing independently. Pause and resume the d
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 18-19.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [MetricStreams.kt](core/src/main/kotlin/handbook/assignments/realtimedashboard/MetricStreams.kt)
+**Reference Kotlin:** [MetricStreams.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/domain/MetricStreams.kt)
 
 **Compose demo:** [RealtimeScreen.kt](app/src/main/java/handbook/android/assignments/realtimedashboard/ui/RealtimeScreen.kt). See the coverage report for remaining integrations.
 
@@ -1656,6 +1708,7 @@ Convert connection status to data, retry locally with backoff and cancellation, 
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Shopping Cart and Wishlist
@@ -1670,15 +1723,18 @@ CartStore serializes updates so concurrent changes do not overwrite each other. 
 
 ## Start here and follow the flow
 
-Start at [CartScreen.kt](app/src/main/java/handbook/android/assignments/shoppingcart/ui/CartScreen.kt). Follow its callbacks into [CartViewModel.kt](app/src/main/java/handbook/android/assignments/shoppingcart/viewmodel/CartViewModel.kt), then follow the core classes it calls.
+Start at [CartScreen.kt](app/src/main/java/handbook/android/assignments/shoppingcart/ui/CartScreen.kt). Follow its callbacks into [CartViewModel.kt](app/src/main/java/handbook/android/assignments/shoppingcart/viewmodel/CartViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** CartScreen quantity/wishlist/coupon → CartViewModel → CartStore → CartState → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [CartScreen.kt](app/src/main/java/handbook/android/assignments/shoppingcart/ui/CartScreen.kt) | Compose screen and UI event callbacks |
-| [CartViewModel.kt](app/src/main/java/handbook/android/assignments/shoppingcart/viewmodel/CartViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [CartStore.kt](core/src/main/kotlin/handbook/assignments/shoppingcart/CartStore.kt) | Kotlin reference models and behavior |
+| [CartRepository.kt](app/src/main/java/handbook/android/assignments/shoppingcart/data/CartRepository.kt) | Feature repository, transport or persistence adapter |
+| [CartScreen.kt](app/src/main/java/handbook/android/assignments/shoppingcart/ui/CartScreen.kt) | Compose screen and UI callbacks |
+| [CartViewModel.kt](app/src/main/java/handbook/android/assignments/shoppingcart/viewmodel/CartViewModel.kt) | Feature state and scoped UI actions |
+| [CartStore.kt](app/src/main/java/handbook/android/shared/shopping/CartStore.kt) | Common engine reused by assignments; feature repository owns its instance |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1686,13 +1742,13 @@ Increase and decrease product quantities, toggle wishlist membership, and enable
 
 ## Testing and current limits
 
-The existing regression tests are in [CartStoreTests.kt](core/src/test/kotlin/handbook/assignments/shoppingcart/CartStoreTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [CartStoreTests.kt](app/src/test/java/handbook/android/assignments/shoppingcart/CartStoreTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 9-10.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [CartStore.kt](core/src/main/kotlin/handbook/assignments/shoppingcart/CartStore.kt)
+**Reference Kotlin:** [CartStore.kt](app/src/main/java/handbook/android/shared/shopping/CartStore.kt)
 
 **Compose demo:** [CartScreen.kt](app/src/main/java/handbook/android/assignments/shoppingcart/ui/CartScreen.kt). See the coverage report for remaining integrations.
 
@@ -1762,6 +1818,7 @@ Use server versions and merge/replace policy; handle conflict and idempotent upd
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Multi-Screen Shopping Navigation
@@ -1776,15 +1833,18 @@ A feature-owned ViewModel keeps shared shopping state across the nested destinat
 
 ## Start here and follow the flow
 
-Start at [NavigationScreen.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/ui/NavigationScreen.kt). Follow its callbacks into [NavigationViewModel.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/viewmodel/NavigationViewModel.kt), then follow the core classes it calls.
+Start at [NavigationScreen.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/ui/NavigationScreen.kt). Follow its callbacks into [NavigationViewModel.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/viewmodel/NavigationViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** NavigationScreen → ShoppingGraph (products → details → cart / wishlist) → NavigationViewModel → CartStore → shared state across destinations.
 
 | File | Responsibility |
 | --- | --- |
-| [NavigationScreen.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/ui/NavigationScreen.kt) | Compose screen and UI event callbacks |
-| [NavigationViewModel.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/viewmodel/NavigationViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ShoppingDestination.kt](core/src/main/kotlin/handbook/assignments/shoppingnavigation/ShoppingDestination.kt) | Kotlin reference models and behavior |
+| [NavigationRepository.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/data/NavigationRepository.kt) | Feature repository, transport or persistence adapter |
+| [ShoppingDestination.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/domain/ShoppingDestination.kt) | Feature models, contracts and business rules |
+| [NavigationScreen.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/ui/NavigationScreen.kt) | Compose screen and UI callbacks |
+| [NavigationViewModel.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/viewmodel/NavigationViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1792,13 +1852,13 @@ Open product details, add a product to the cart, open Cart, then Wishlist. Retur
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 12.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ShoppingDestination.kt](core/src/main/kotlin/handbook/assignments/shoppingnavigation/ShoppingDestination.kt)
+**Reference Kotlin:** [ShoppingDestination.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/domain/ShoppingDestination.kt)
 
 **Compose demo:** [NavigationScreen.kt](app/src/main/java/handbook/android/assignments/shoppingnavigation/ui/NavigationScreen.kt). See the coverage report for remaining integrations.
 
@@ -1868,6 +1928,7 @@ Inject fake repositories and TestNavHostController, click screen actions, assert
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Timer and Stopwatch
@@ -1882,15 +1943,17 @@ Elapsed time is derived from a monotonic clock instead of counting UI ticks. The
 
 ## Start here and follow the flow
 
-Start at [StopwatchScreen.kt](app/src/main/java/handbook/android/assignments/stopwatch/ui/StopwatchScreen.kt). Follow its callbacks into [StopwatchViewModel.kt](app/src/main/java/handbook/android/assignments/stopwatch/viewmodel/StopwatchViewModel.kt), then follow the core classes it calls.
+Start at [StopwatchScreen.kt](app/src/main/java/handbook/android/assignments/stopwatch/ui/StopwatchScreen.kt). Follow its callbacks into [StopwatchViewModel.kt](app/src/main/java/handbook/android/assignments/stopwatch/viewmodel/StopwatchViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** StopwatchScreen start/pause/lap/reset → StopwatchViewModel → monotonic Stopwatch → display/laps flows → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [StopwatchScreen.kt](app/src/main/java/handbook/android/assignments/stopwatch/ui/StopwatchScreen.kt) | Compose screen and UI event callbacks |
-| [StopwatchViewModel.kt](app/src/main/java/handbook/android/assignments/stopwatch/viewmodel/StopwatchViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [Stopwatch.kt](core/src/main/kotlin/handbook/assignments/stopwatch/Stopwatch.kt) | Kotlin reference models and behavior |
+| [Stopwatch.kt](app/src/main/java/handbook/android/assignments/stopwatch/domain/Stopwatch.kt) | Feature models, contracts and business rules |
+| [StopwatchScreen.kt](app/src/main/java/handbook/android/assignments/stopwatch/ui/StopwatchScreen.kt) | Compose screen and UI callbacks |
+| [StopwatchViewModel.kt](app/src/main/java/handbook/android/assignments/stopwatch/viewmodel/StopwatchViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -1898,13 +1961,13 @@ Start, record a lap, pause, wait, and start again. Confirm the paused interval i
 
 ## Testing and current limits
 
-The existing regression tests are in [StopwatchTests.kt](core/src/test/kotlin/handbook/assignments/stopwatch/StopwatchTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [StopwatchTests.kt](app/src/test/java/handbook/android/assignments/stopwatch/StopwatchTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 12-13.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [Stopwatch.kt](core/src/main/kotlin/handbook/assignments/stopwatch/Stopwatch.kt)
+**Reference Kotlin:** [Stopwatch.kt](app/src/main/java/handbook/android/assignments/stopwatch/domain/Stopwatch.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -1972,6 +2035,7 @@ Small timer state such as start, accumulated and running flag; use durable stora
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # Concurrent Ticket Booking
@@ -1986,15 +2050,17 @@ BookingService protects validation, inventory updates, and booking history with 
 
 ## Start here and follow the flow
 
-Start at [BookingScreen.kt](app/src/main/java/handbook/android/assignments/ticketbooking/ui/BookingScreen.kt). Follow its callbacks into [BookingViewModel.kt](app/src/main/java/handbook/android/assignments/ticketbooking/viewmodel/BookingViewModel.kt), then follow the core classes it calls.
+Start at [BookingScreen.kt](app/src/main/java/handbook/android/assignments/ticketbooking/ui/BookingScreen.kt). Follow its callbacks into [BookingViewModel.kt](app/src/main/java/handbook/android/assignments/ticketbooking/viewmodel/BookingViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** BookingScreen.book → BookingViewModel → concurrent BookingService.book calls → inventory snapshot → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [BookingScreen.kt](app/src/main/java/handbook/android/assignments/ticketbooking/ui/BookingScreen.kt) | Compose screen and UI event callbacks |
-| [BookingViewModel.kt](app/src/main/java/handbook/android/assignments/ticketbooking/viewmodel/BookingViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [BookingService.kt](core/src/main/kotlin/handbook/assignments/ticketbooking/BookingService.kt) | Kotlin reference models and behavior |
+| [BookingService.kt](app/src/main/java/handbook/android/assignments/ticketbooking/domain/BookingService.kt) | Feature models, contracts and business rules |
+| [BookingScreen.kt](app/src/main/java/handbook/android/assignments/ticketbooking/ui/BookingScreen.kt) | Compose screen and UI callbacks |
+| [BookingViewModel.kt](app/src/main/java/handbook/android/assignments/ticketbooking/viewmodel/BookingViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -2002,13 +2068,13 @@ Tap Launch 20 concurrent booking attempts. The demo starts with 10 seats, so exp
 
 ## Testing and current limits
 
-The existing regression tests are in [BookingServiceTests.kt](core/src/test/kotlin/handbook/assignments/ticketbooking/BookingServiceTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [BookingServiceTests.kt](app/src/test/java/handbook/android/assignments/ticketbooking/BookingServiceTests.kt). The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 7.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [BookingService.kt](core/src/main/kotlin/handbook/assignments/ticketbooking/BookingService.kt)
+**Reference Kotlin:** [BookingService.kt](app/src/main/java/handbook/android/assignments/ticketbooking/domain/BookingService.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -2076,6 +2142,7 @@ Sum of confirmed quantities plus remaining equals initial inventory; remaining n
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
+
 ---
 
 # File Upload Manager
@@ -2090,15 +2157,18 @@ UploadScreen has its own ViewModel and uses the shared transfer scheduler from d
 
 ## Start here and follow the flow
 
-Start at [UploadScreen.kt](app/src/main/java/handbook/android/assignments/uploadmanager/ui/UploadScreen.kt). Follow its callbacks into [UploadViewModel.kt](app/src/main/java/handbook/android/assignments/uploadmanager/viewmodel/UploadViewModel.kt), then follow the core classes it calls.
+Start at [UploadScreen.kt](app/src/main/java/handbook/android/assignments/uploadmanager/ui/UploadScreen.kt). Follow its callbacks into [UploadViewModel.kt](app/src/main/java/handbook/android/assignments/uploadmanager/viewmodel/UploadViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** UploadScreen document URI/queue/pause/cancel → UploadViewModel → TransferManager (assignment 08) → simulated progress → shared TransferContent.
 
 | File | Responsibility |
 | --- | --- |
-| [UploadScreen.kt](app/src/main/java/handbook/android/assignments/uploadmanager/ui/UploadScreen.kt) | Compose screen and UI event callbacks |
-| [UploadViewModel.kt](app/src/main/java/handbook/android/assignments/uploadmanager/viewmodel/UploadViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [UploadModels.kt](core/src/main/kotlin/handbook/assignments/uploadmanager/UploadModels.kt) | Kotlin reference models and behavior |
+| [UploadRepository.kt](app/src/main/java/handbook/android/assignments/uploadmanager/data/UploadRepository.kt) | Feature repository, transport or persistence adapter |
+| [UploadModels.kt](app/src/main/java/handbook/android/assignments/uploadmanager/domain/UploadModels.kt) | Feature models, contracts and business rules |
+| [UploadScreen.kt](app/src/main/java/handbook/android/assignments/uploadmanager/ui/UploadScreen.kt) | Compose screen and UI callbacks |
+| [UploadViewModel.kt](app/src/main/java/handbook/android/assignments/uploadmanager/viewmodel/UploadViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](app/src/main/java/handbook/android/shared/README.md).
 
 ## Try the example
 
@@ -2106,13 +2176,13 @@ Select a document or queue three tasks. Pause/cancel/restart them and inspect th
 
 ## Testing and current limits
 
-The [shared smoke runner](scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 15.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [UploadModels.kt](core/src/main/kotlin/handbook/assignments/uploadmanager/UploadModels.kt)
+**Reference Kotlin:** [UploadModels.kt](app/src/main/java/handbook/android/assignments/uploadmanager/domain/UploadModels.kt)
 
 **Compose demo:** [UploadScreen.kt](app/src/main/java/handbook/android/assignments/uploadmanager/ui/UploadScreen.kt). See the coverage report for remaining integrations.
 

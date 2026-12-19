@@ -3,7 +3,7 @@ package handbook.android.assignments.stopwatch.viewmodel
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.stopwatch.Stopwatch
+import handbook.android.assignments.stopwatch.domain.Stopwatch
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

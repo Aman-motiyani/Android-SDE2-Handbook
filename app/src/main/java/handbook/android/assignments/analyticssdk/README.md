@@ -10,16 +10,19 @@ AnalyticsClient reads a bounded batch and removes only events that the server ex
 
 ## Start here and follow the flow
 
-Start at [AnalyticsScreen.kt](ui/AnalyticsScreen.kt). Follow its callbacks into [AnalyticsViewModel.kt](viewmodel/AnalyticsViewModel.kt), then follow the core classes it calls.
+Start at [AnalyticsScreen.kt](ui/AnalyticsScreen.kt). Follow its callbacks into [AnalyticsViewModel.kt](viewmodel/AnalyticsViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** AnalyticsScreen log/flush → AnalyticsViewModel → AnalyticsClient → DemoEvents + simulated acknowledgement → pending/status → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [DemoEvents.kt](data/DemoEvents.kt) | Feature-specific API, cache, or demo storage adapter |
-| [AnalyticsScreen.kt](ui/AnalyticsScreen.kt) | Compose screen and UI event callbacks |
-| [AnalyticsViewModel.kt](viewmodel/AnalyticsViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [AnalyticsClient.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/analyticssdk/AnalyticsClient.kt) | Kotlin reference models and behavior |
+| [AnalyticsClient.kt](data/AnalyticsClient.kt) | Feature repository, transport or persistence adapter |
+| [DemoEvents.kt](data/DemoEvents.kt) | Feature repository, transport or persistence adapter |
+| [AnalyticsModels.kt](domain/AnalyticsModels.kt) | Feature models, contracts and business rules |
+| [AnalyticsScreen.kt](ui/AnalyticsScreen.kt) | Compose screen and UI callbacks |
+| [AnalyticsViewModel.kt](viewmodel/AnalyticsViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -27,13 +30,13 @@ Log several events and choose Flush batch of 3. Observe pending count and the ac
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 11-12.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [AnalyticsClient.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/analyticssdk/AnalyticsClient.kt)
+**Reference Kotlin:** [AnalyticsClient.kt](data/AnalyticsClient.kt)
 
 **Compose demo:** [AnalyticsScreen.kt](ui/AnalyticsScreen.kt). See the coverage report for remaining integrations.
 

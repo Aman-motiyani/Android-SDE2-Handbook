@@ -1,6 +1,5 @@
 package handbook.android.assignments.musicplayer.ui
 
-import handbook.android.assignments.musicplayer.playback.PlaybackService
 import android.content.ComponentName
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,8 +11,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.media3.common.MediaItem
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import handbook.android.assignments.musicplayer.playback.PlaybackService
 import handbook.android.shared.DemoColumn
-import handbook.shared.description
+import handbook.android.shared.domain.description
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

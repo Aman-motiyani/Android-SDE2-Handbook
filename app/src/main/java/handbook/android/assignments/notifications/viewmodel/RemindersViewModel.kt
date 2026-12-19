@@ -2,11 +2,11 @@ package handbook.android.assignments.notifications.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import handbook.android.assignments.notifications.domain.Reminder
+import handbook.android.assignments.notifications.data.ReminderRepository
+import handbook.android.assignments.notifications.domain.ReminderScheduler
+import handbook.android.assignments.notifications.domain.ReminderStore
 import handbook.android.shared.id
-import handbook.assignments.notifications.Reminder
-import handbook.assignments.notifications.ReminderRepository
-import handbook.assignments.notifications.ReminderScheduler
-import handbook.assignments.notifications.ReminderStore
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

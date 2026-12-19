@@ -7,7 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import handbook.shared.Product
+import handbook.android.shared.domain.Product
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*

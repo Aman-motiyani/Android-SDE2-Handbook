@@ -10,15 +10,18 @@ CartStore serializes updates so concurrent changes do not overwrite each other. 
 
 ## Start here and follow the flow
 
-Start at [CartScreen.kt](ui/CartScreen.kt). Follow its callbacks into [CartViewModel.kt](viewmodel/CartViewModel.kt), then follow the core classes it calls.
+Start at [CartScreen.kt](ui/CartScreen.kt). Follow its callbacks into [CartViewModel.kt](viewmodel/CartViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** CartScreen quantity/wishlist/coupon → CartViewModel → CartStore → CartState → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [CartScreen.kt](ui/CartScreen.kt) | Compose screen and UI event callbacks |
-| [CartViewModel.kt](viewmodel/CartViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [CartStore.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/shoppingcart/CartStore.kt) | Kotlin reference models and behavior |
+| [CartRepository.kt](data/CartRepository.kt) | Feature repository, transport or persistence adapter |
+| [CartScreen.kt](ui/CartScreen.kt) | Compose screen and UI callbacks |
+| [CartViewModel.kt](viewmodel/CartViewModel.kt) | Feature state and scoped UI actions |
+| [CartStore.kt](../../shared/shopping/CartStore.kt) | Common engine reused by assignments; feature repository owns its instance |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +29,13 @@ Increase and decrease product quantities, toggle wishlist membership, and enable
 
 ## Testing and current limits
 
-The existing regression tests are in [CartStoreTests.kt](../../../../../../../../core/src/test/kotlin/handbook/assignments/shoppingcart/CartStoreTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [CartStoreTests.kt](../../../../../../test/java/handbook/android/assignments/shoppingcart/CartStoreTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 9-10.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [CartStore.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/shoppingcart/CartStore.kt)
+**Reference Kotlin:** [CartStore.kt](../../shared/shopping/CartStore.kt)
 
 **Compose demo:** [CartScreen.kt](ui/CartScreen.kt). See the coverage report for remaining integrations.
 

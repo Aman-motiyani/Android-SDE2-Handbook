@@ -1,7 +1,6 @@
 package handbook.android.assignments.imageloader.data
 
 import android.content.Context
-import handbook.assignments.imageloader.DiskImages
 import java.io.File
 import java.security.MessageDigest
 import kotlinx.coroutines.*

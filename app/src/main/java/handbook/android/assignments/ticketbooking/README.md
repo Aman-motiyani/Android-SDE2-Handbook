@@ -10,15 +10,17 @@ BookingService protects validation, inventory updates, and booking history with 
 
 ## Start here and follow the flow
 
-Start at [BookingScreen.kt](ui/BookingScreen.kt). Follow its callbacks into [BookingViewModel.kt](viewmodel/BookingViewModel.kt), then follow the core classes it calls.
+Start at [BookingScreen.kt](ui/BookingScreen.kt). Follow its callbacks into [BookingViewModel.kt](viewmodel/BookingViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** BookingScreen.book → BookingViewModel → concurrent BookingService.book calls → inventory snapshot → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [BookingScreen.kt](ui/BookingScreen.kt) | Compose screen and UI event callbacks |
-| [BookingViewModel.kt](viewmodel/BookingViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [BookingService.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/ticketbooking/BookingService.kt) | Kotlin reference models and behavior |
+| [BookingService.kt](domain/BookingService.kt) | Feature models, contracts and business rules |
+| [BookingScreen.kt](ui/BookingScreen.kt) | Compose screen and UI callbacks |
+| [BookingViewModel.kt](viewmodel/BookingViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +28,13 @@ Tap Launch 20 concurrent booking attempts. The demo starts with 10 seats, so exp
 
 ## Testing and current limits
 
-The existing regression tests are in [BookingServiceTests.kt](../../../../../../../../core/src/test/kotlin/handbook/assignments/ticketbooking/BookingServiceTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [BookingServiceTests.kt](../../../../../../test/java/handbook/android/assignments/ticketbooking/BookingServiceTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 7.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [BookingService.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/ticketbooking/BookingService.kt)
+**Reference Kotlin:** [BookingService.kt](domain/BookingService.kt)
 
 ## Problem statement and acceptance criteria
 

@@ -10,16 +10,18 @@ The loader shares in-flight work for identical URLs and caches encoded bytes. Th
 
 ## Start here and follow the flow
 
-Start at [ImageLoaderScreen.kt](ui/ImageLoaderScreen.kt). Follow its callbacks into [ImageLoaderViewModel.kt](viewmodel/ImageLoaderViewModel.kt), then follow the core classes it calls.
+Start at [ImageLoaderScreen.kt](ui/ImageLoaderScreen.kt). Follow its callbacks into [ImageLoaderViewModel.kt](viewmodel/ImageLoaderViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** ImageLoaderScreen URL → ImageLoaderViewModel.bitmap → ImageBytesLoader → memory cache / ImageDisk / HTTP → decoded bitmap → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [ImageDisk.kt](data/ImageDisk.kt) | Feature-specific API, cache, or demo storage adapter |
-| [ImageLoaderScreen.kt](ui/ImageLoaderScreen.kt) | Compose screen and UI event callbacks |
-| [ImageLoaderViewModel.kt](viewmodel/ImageLoaderViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ImageBytesLoader.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/imageloader/ImageBytesLoader.kt) | Kotlin reference models and behavior |
+| [ImageBytesLoader.kt](data/ImageBytesLoader.kt) | Feature repository, transport or persistence adapter |
+| [ImageDisk.kt](data/ImageDisk.kt) | Feature repository, transport or persistence adapter |
+| [ImageLoaderScreen.kt](ui/ImageLoaderScreen.kt) | Compose screen and UI callbacks |
+| [ImageLoaderViewModel.kt](viewmodel/ImageLoaderViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -27,13 +29,13 @@ Enter an HTTPS image URL and choose Load twice. Both views request the same URL;
 
 ## Testing and current limits
 
-The existing regression tests are in [ImageCacheTests.kt](../../../../../../../../core/src/test/kotlin/handbook/assignments/imageloader/ImageCacheTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [ImageCacheTests.kt](../../../../../../test/java/handbook/android/assignments/imageloader/ImageCacheTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 6-7.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ImageBytesLoader.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/imageloader/ImageBytesLoader.kt)
+**Reference Kotlin:** [ImageBytesLoader.kt](data/ImageBytesLoader.kt)
 
 **Compose demo:** [ImageLoaderScreen.kt](ui/ImageLoaderScreen.kt). See the coverage report for remaining integrations.
 

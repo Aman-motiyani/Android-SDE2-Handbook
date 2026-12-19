@@ -1,24 +1,30 @@
-import handbook.assignments.apiintegration.*
-import handbook.assignments.debouncedsearch.*
-import handbook.assignments.infinitepagination.*
-import handbook.assignments.offlinecatalog.*
-import handbook.assignments.imageloader.*
-import handbook.assignments.ticketbooking.*
-import handbook.assignments.chat.*
-import handbook.assignments.downloadmanager.*
-import handbook.assignments.shoppingcart.*
-import handbook.assignments.notes.*
-import handbook.assignments.analyticssdk.*
-import handbook.assignments.shoppingnavigation.*
-import handbook.assignments.stopwatch.*
-import handbook.assignments.musicplayer.*
-import handbook.assignments.locationtracking.*
-import handbook.assignments.uploadmanager.*
-import handbook.assignments.drawingcanvas.*
-import handbook.assignments.apiaggregator.*
-import handbook.assignments.notifications.*
-import handbook.assignments.realtimedashboard.*
-import handbook.shared.*
+import handbook.android.assignments.analyticssdk.data.*
+import handbook.android.assignments.analyticssdk.domain.*
+import handbook.android.assignments.apiaggregator.domain.*
+import handbook.android.assignments.apiintegration.data.*
+import handbook.android.assignments.apiintegration.domain.*
+import handbook.android.assignments.chat.data.*
+import handbook.android.assignments.chat.domain.*
+import handbook.android.assignments.debouncedsearch.domain.*
+import handbook.android.assignments.drawingcanvas.domain.*
+import handbook.android.assignments.imageloader.data.*
+import handbook.android.assignments.infinitepagination.domain.*
+import handbook.android.assignments.locationtracking.domain.*
+import handbook.android.assignments.musicplayer.domain.*
+import handbook.android.assignments.notes.data.*
+import handbook.android.assignments.notes.domain.*
+import handbook.android.assignments.notifications.data.*
+import handbook.android.assignments.notifications.domain.*
+import handbook.android.assignments.offlinecatalog.data.*
+import handbook.android.assignments.offlinecatalog.domain.*
+import handbook.android.assignments.realtimedashboard.domain.*
+import handbook.android.assignments.shoppingnavigation.domain.*
+import handbook.android.assignments.stopwatch.domain.*
+import handbook.android.assignments.ticketbooking.domain.*
+import handbook.android.assignments.uploadmanager.domain.*
+import handbook.android.shared.domain.*
+import handbook.android.shared.shopping.*
+import handbook.android.shared.transfers.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -185,7 +191,7 @@ fun main() = runBlocking {
         liveMetrics(listOf(flowOf(Metric("cpu", 2.0, 2), Metric("cpu", 1.0, 1))), flowOf(false))
             .toList()
     check(metrics.last().getValue("cpu").value == 2.0)
-    println("PASS: 20 smoke scenarios; one per assignment (JVM core only)")
+    println("PASS: 20 smoke scenarios; one per assignment (JVM logic only)")
 }
 
 class CartPersistenceFake : CartPersistence {

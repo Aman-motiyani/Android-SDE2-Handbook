@@ -1,12 +1,12 @@
 package handbook.android.assignments.chat.viewmodel
 
-import handbook.android.assignments.chat.data.DemoMessages
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import handbook.android.assignments.chat.data.ChatRepository
+import handbook.android.assignments.chat.data.DemoMessages
+import handbook.android.assignments.chat.domain.Delivery
+import handbook.android.assignments.chat.domain.Message
 import handbook.android.shared.id
-import handbook.assignments.chat.ChatRepository
-import handbook.assignments.chat.Delivery
-import handbook.assignments.chat.Message
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

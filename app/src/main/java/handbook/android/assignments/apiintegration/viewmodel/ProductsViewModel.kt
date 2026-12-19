@@ -2,9 +2,9 @@ package handbook.android.assignments.apiintegration.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.apiintegration.ProductRepository
-import handbook.assignments.apiintegration.ProductSource
-import handbook.assignments.apiintegration.ProductStore
+import handbook.android.assignments.apiintegration.data.ProductRepository
+import handbook.android.assignments.apiintegration.domain.ProductStore
+import handbook.android.shared.domain.ProductSource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

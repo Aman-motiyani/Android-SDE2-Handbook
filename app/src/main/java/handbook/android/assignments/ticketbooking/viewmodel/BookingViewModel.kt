@@ -2,8 +2,8 @@ package handbook.android.assignments.ticketbooking.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.ticketbooking.BookingService
-import handbook.assignments.ticketbooking.InventorySnapshot
+import handbook.android.assignments.ticketbooking.domain.BookingService
+import handbook.android.assignments.ticketbooking.domain.InventorySnapshot
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*

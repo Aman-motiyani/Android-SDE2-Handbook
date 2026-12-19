@@ -10,15 +10,17 @@ Pager tracks the next page, busy/end/error state, removes duplicate products, an
 
 ## Start here and follow the flow
 
-Start at [PaginationScreen.kt](ui/PaginationScreen.kt). Follow its callbacks into [PaginationViewModel.kt](viewmodel/PaginationViewModel.kt), then follow the core classes it calls.
+Start at [PaginationScreen.kt](ui/PaginationScreen.kt). Follow its callbacks into [PaginationViewModel.kt](viewmodel/PaginationViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** PaginationScreen scroll/refresh → PaginationViewModel → Pager.load → PageState → pagination content.
 
 | File | Responsibility |
 | --- | --- |
-| [PaginationScreen.kt](ui/PaginationScreen.kt) | Compose screen and UI event callbacks |
-| [PaginationViewModel.kt](viewmodel/PaginationViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [Pager.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/infinitepagination/Pager.kt) | Kotlin reference models and behavior |
+| [Pager.kt](domain/Pager.kt) | Feature models, contracts and business rules |
+| [PaginationScreen.kt](ui/PaginationScreen.kt) | Compose screen and UI callbacks |
+| [PaginationViewModel.kt](viewmodel/PaginationViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +28,13 @@ Scroll toward the end of the feed to load another page, then pull to refresh. In
 
 ## Testing and current limits
 
-The existing regression tests are in [PagerTests.kt](../../../../../../../../core/src/test/kotlin/handbook/assignments/infinitepagination/PagerTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [PagerTests.kt](../../../../../../test/java/handbook/android/assignments/infinitepagination/PagerTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 4-5.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [Pager.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/infinitepagination/Pager.kt)
+**Reference Kotlin:** [Pager.kt](domain/Pager.kt)
 
 ## Problem statement and acceptance criteria
 

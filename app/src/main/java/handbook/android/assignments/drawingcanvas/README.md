@@ -10,15 +10,17 @@ The screen records points from drag gestures and draws the current gesture separ
 
 ## Start here and follow the flow
 
-Start at [DrawingScreen.kt](ui/DrawingScreen.kt). Follow its callbacks into [DrawingViewModel.kt](viewmodel/DrawingViewModel.kt), then follow the core classes it calls.
+Start at [DrawingScreen.kt](ui/DrawingScreen.kt). Follow its callbacks into [DrawingViewModel.kt](viewmodel/DrawingViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** DrawingScreen drag gesture → DrawingViewModel → Drawing.add/undo/redo/clear → drawing flow → Canvas.
 
 | File | Responsibility |
 | --- | --- |
-| [DrawingScreen.kt](ui/DrawingScreen.kt) | Compose screen and UI event callbacks |
-| [DrawingViewModel.kt](viewmodel/DrawingViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [Drawing.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/drawingcanvas/Drawing.kt) | Kotlin reference models and behavior |
+| [Drawing.kt](domain/Drawing.kt) | Feature models, contracts and business rules |
+| [DrawingScreen.kt](ui/DrawingScreen.kt) | Compose screen and UI callbacks |
+| [DrawingViewModel.kt](viewmodel/DrawingViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +28,13 @@ Draw multiple strokes, undo and redo them, clear the canvas, then undo the clear
 
 ## Testing and current limits
 
-The existing regression tests are in [DrawingTests.kt](../../../../../../../../core/src/test/kotlin/handbook/assignments/drawingcanvas/DrawingTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [DrawingTests.kt](../../../../../../test/java/handbook/android/assignments/drawingcanvas/DrawingTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 15-16.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [Drawing.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/drawingcanvas/Drawing.kt)
+**Reference Kotlin:** [Drawing.kt](domain/Drawing.kt)
 
 ## Problem statement and acceptance criteria
 

@@ -16,9 +16,11 @@ Start at [MusicScreen.kt](ui/MusicScreen.kt). Follow the MediaController connect
 
 | File | Responsibility |
 | --- | --- |
-| [PlaybackService.kt](playback/PlaybackService.kt) | Owns the Media3 player and session lifecycle |
-| [MusicScreen.kt](ui/MusicScreen.kt) | Compose screen and UI event callbacks |
-| [PlayerState.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/musicplayer/PlayerState.kt) | Kotlin reference models and behavior |
+| [PlayerState.kt](domain/PlayerState.kt) | Feature models, contracts and business rules |
+| [PlaybackService.kt](playback/PlaybackService.kt) | Feature playback service |
+| [MusicScreen.kt](ui/MusicScreen.kt) | Compose screen and UI callbacks |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +28,13 @@ Select local audio documents, play/pause, seek, and move between tracks. This fl
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 13-14.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [PlayerState.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/musicplayer/PlayerState.kt)
+**Reference Kotlin:** [PlayerState.kt](domain/PlayerState.kt)
 
 **Compose demo:** [MusicScreen.kt](ui/MusicScreen.kt). See the coverage report for remaining integrations.
 

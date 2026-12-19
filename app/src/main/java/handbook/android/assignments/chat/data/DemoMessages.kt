@@ -1,8 +1,8 @@
 package handbook.android.assignments.chat.data
 
+import handbook.android.assignments.chat.domain.Message
+import handbook.android.assignments.chat.domain.MessageStore
 import handbook.android.shared.id
-import handbook.assignments.chat.Message
-import handbook.assignments.chat.MessageStore
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

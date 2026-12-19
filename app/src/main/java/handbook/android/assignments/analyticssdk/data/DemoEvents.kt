@@ -1,8 +1,8 @@
 package handbook.android.assignments.analyticssdk.data
 
+import handbook.android.assignments.analyticssdk.domain.Event
+import handbook.android.assignments.analyticssdk.domain.EventQueue
 import handbook.android.shared.id
-import handbook.assignments.analyticssdk.Event
-import handbook.assignments.analyticssdk.EventQueue
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

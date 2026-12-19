@@ -2,10 +2,10 @@ package handbook.android.assignments.infinitepagination.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import handbook.android.assignments.infinitepagination.domain.Page
+import handbook.android.assignments.infinitepagination.domain.Pager
+import handbook.android.shared.domain.Product
 import handbook.android.shared.id
-import handbook.assignments.infinitepagination.Page
-import handbook.assignments.infinitepagination.Pager
-import handbook.shared.Product
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

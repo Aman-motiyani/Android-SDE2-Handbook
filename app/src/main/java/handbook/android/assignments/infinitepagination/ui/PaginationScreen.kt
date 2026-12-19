@@ -1,6 +1,5 @@
 package handbook.android.assignments.infinitepagination.ui
 
-import handbook.android.assignments.infinitepagination.viewmodel.PaginationViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,9 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import handbook.android.assignments.infinitepagination.domain.PageState
+import handbook.android.assignments.infinitepagination.viewmodel.PaginationViewModel
 import handbook.android.shared.ProductRow
 import handbook.android.shared.id
-import handbook.assignments.infinitepagination.PageState
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

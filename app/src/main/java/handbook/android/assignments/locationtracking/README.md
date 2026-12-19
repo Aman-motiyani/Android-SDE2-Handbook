@@ -10,15 +10,17 @@ The core filters duplicate or inaccurate points. The ViewModel toggles collectio
 
 ## Start here and follow the flow
 
-Start at [LocationScreen.kt](ui/LocationScreen.kt). Follow its callbacks into [LocationViewModel.kt](viewmodel/LocationViewModel.kt), then follow the core classes it calls.
+Start at [LocationScreen.kt](ui/LocationScreen.kt). Follow its callbacks into [LocationViewModel.kt](viewmodel/LocationViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** LocationScreen toggle → LocationViewModel → simulated coordinates → filteredLocations → history flow → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [LocationScreen.kt](ui/LocationScreen.kt) | Compose screen and UI event callbacks |
-| [LocationViewModel.kt](viewmodel/LocationViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [LocationFilter.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/locationtracking/LocationFilter.kt) | Kotlin reference models and behavior |
+| [LocationFilter.kt](domain/LocationFilter.kt) | Feature models, contracts and business rules |
+| [LocationScreen.kt](ui/LocationScreen.kt) | Compose screen and UI callbacks |
+| [LocationViewModel.kt](viewmodel/LocationViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +28,13 @@ Start tracking to generate points, inspect the history, and stop tracking. Read 
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 14-15.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [LocationFilter.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/locationtracking/LocationFilter.kt)
+**Reference Kotlin:** [LocationFilter.kt](domain/LocationFilter.kt)
 
 **Compose demo:** [LocationScreen.kt](ui/LocationScreen.kt). See the coverage report for remaining integrations.
 

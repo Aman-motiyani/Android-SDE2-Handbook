@@ -1,6 +1,5 @@
 package handbook.android.assignments.chat.ui
 
-import handbook.android.assignments.chat.viewmodel.ChatViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,7 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import handbook.assignments.chat.Delivery
+import handbook.android.assignments.chat.domain.Delivery
+import handbook.android.assignments.chat.viewmodel.ChatViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

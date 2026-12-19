@@ -10,15 +10,17 @@ The core merges source streams into the newest value per metric and rejects stal
 
 ## Start here and follow the flow
 
-Start at [RealtimeScreen.kt](ui/RealtimeScreen.kt). Follow its callbacks into [RealtimeViewModel.kt](viewmodel/RealtimeViewModel.kt), then follow the core classes it calls.
+Start at [RealtimeScreen.kt](ui/RealtimeScreen.kt). Follow its callbacks into [RealtimeViewModel.kt](viewmodel/RealtimeViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** RealtimeScreen pause/resume → RealtimeViewModel → mock metric streams → liveMetrics → metrics flow → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [RealtimeScreen.kt](ui/RealtimeScreen.kt) | Compose screen and UI event callbacks |
-| [RealtimeViewModel.kt](viewmodel/RealtimeViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [MetricStreams.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/realtimedashboard/MetricStreams.kt) | Kotlin reference models and behavior |
+| [MetricStreams.kt](domain/MetricStreams.kt) | Feature models, contracts and business rules |
+| [RealtimeScreen.kt](ui/RealtimeScreen.kt) | Compose screen and UI callbacks |
+| [RealtimeViewModel.kt](viewmodel/RealtimeViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +28,13 @@ Observe CPU, Memory, and Requests changing independently. Pause and resume the d
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 18-19.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [MetricStreams.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/realtimedashboard/MetricStreams.kt)
+**Reference Kotlin:** [MetricStreams.kt](domain/MetricStreams.kt)
 
 **Compose demo:** [RealtimeScreen.kt](ui/RealtimeScreen.kt). See the coverage report for remaining integrations.
 

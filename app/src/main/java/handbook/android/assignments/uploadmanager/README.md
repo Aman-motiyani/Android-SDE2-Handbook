@@ -10,15 +10,18 @@ UploadScreen has its own ViewModel and uses the shared transfer scheduler from d
 
 ## Start here and follow the flow
 
-Start at [UploadScreen.kt](ui/UploadScreen.kt). Follow its callbacks into [UploadViewModel.kt](viewmodel/UploadViewModel.kt), then follow the core classes it calls.
+Start at [UploadScreen.kt](ui/UploadScreen.kt). Follow its callbacks into [UploadViewModel.kt](viewmodel/UploadViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** UploadScreen document URI/queue/pause/cancel → UploadViewModel → TransferManager (assignment 08) → simulated progress → shared TransferContent.
 
 | File | Responsibility |
 | --- | --- |
-| [UploadScreen.kt](ui/UploadScreen.kt) | Compose screen and UI event callbacks |
-| [UploadViewModel.kt](viewmodel/UploadViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [UploadModels.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/uploadmanager/UploadModels.kt) | Kotlin reference models and behavior |
+| [UploadRepository.kt](data/UploadRepository.kt) | Feature repository, transport or persistence adapter |
+| [UploadModels.kt](domain/UploadModels.kt) | Feature models, contracts and business rules |
+| [UploadScreen.kt](ui/UploadScreen.kt) | Compose screen and UI callbacks |
+| [UploadViewModel.kt](viewmodel/UploadViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +29,13 @@ Select a document or queue three tasks. Pause/cancel/restart them and inspect th
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 15.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [UploadModels.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/uploadmanager/UploadModels.kt)
+**Reference Kotlin:** [UploadModels.kt](domain/UploadModels.kt)
 
 **Compose demo:** [UploadScreen.kt](ui/UploadScreen.kt). See the coverage report for remaining integrations.
 

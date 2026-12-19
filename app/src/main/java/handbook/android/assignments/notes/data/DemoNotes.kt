@@ -1,8 +1,8 @@
 package handbook.android.assignments.notes.data
 
+import handbook.android.assignments.notes.domain.Note
+import handbook.android.assignments.notes.domain.NotesStore
 import handbook.android.shared.id
-import handbook.assignments.notes.Note
-import handbook.assignments.notes.NotesStore
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

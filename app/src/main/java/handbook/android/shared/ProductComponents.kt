@@ -8,8 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import handbook.shared.ListState
-import handbook.shared.Product
+import handbook.android.shared.domain.ListState
+import handbook.android.shared.domain.Product
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

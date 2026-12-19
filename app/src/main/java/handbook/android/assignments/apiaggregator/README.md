@@ -10,15 +10,17 @@ The dashboard flow emits per-source loading/data/error results and contains indi
 
 ## Start here and follow the flow
 
-Start at [AggregationScreen.kt](ui/AggregationScreen.kt). Follow its callbacks into [AggregationViewModel.kt](viewmodel/AggregationViewModel.kt), then follow the core classes it calls.
+Start at [AggregationScreen.kt](ui/AggregationScreen.kt). Follow its callbacks into [AggregationViewModel.kt](viewmodel/AggregationViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** AggregationScreen refresh → AggregationViewModel → dashboard independent mock sources → per-section results → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [AggregationScreen.kt](ui/AggregationScreen.kt) | Compose screen and UI event callbacks |
-| [AggregationViewModel.kt](viewmodel/AggregationViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [DashboardAggregator.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/apiaggregator/DashboardAggregator.kt) | Kotlin reference models and behavior |
+| [DashboardAggregator.kt](domain/DashboardAggregator.kt) | Feature models, contracts and business rules |
+| [AggregationScreen.kt](ui/AggregationScreen.kt) | Compose screen and UI callbacks |
+| [AggregationViewModel.kt](viewmodel/AggregationViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +28,13 @@ Refresh all sections. Weather succeeds, News simulates a failure, and Rates comp
 
 ## Testing and current limits
 
-The existing regression tests are in [DashboardAggregatorTests.kt](../../../../../../../../core/src/test/kotlin/handbook/assignments/apiaggregator/DashboardAggregatorTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [DashboardAggregatorTests.kt](../../../../../../test/java/handbook/android/assignments/apiaggregator/DashboardAggregatorTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 16-17.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [DashboardAggregator.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/apiaggregator/DashboardAggregator.kt)
+**Reference Kotlin:** [DashboardAggregator.kt](domain/DashboardAggregator.kt)
 
 ## Problem statement and acceptance criteria
 

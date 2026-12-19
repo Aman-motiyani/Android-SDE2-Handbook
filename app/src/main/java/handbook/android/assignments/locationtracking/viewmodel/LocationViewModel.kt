@@ -3,8 +3,8 @@ package handbook.android.assignments.locationtracking.viewmodel
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.locationtracking.LocationPoint
-import handbook.assignments.locationtracking.filteredLocations
+import handbook.android.assignments.locationtracking.domain.LocationPoint
+import handbook.android.assignments.locationtracking.domain.filteredLocations
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

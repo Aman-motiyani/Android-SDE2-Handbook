@@ -10,16 +10,19 @@ Room is the source of the observed product list. OfflineRepository fetches new d
 
 ## Start here and follow the flow
 
-Start at [OfflineScreen.kt](ui/OfflineScreen.kt). Follow its callbacks into [OfflineViewModel.kt](viewmodel/OfflineViewModel.kt), then follow the core classes it calls.
+Start at [OfflineScreen.kt](ui/OfflineScreen.kt). Follow its callbacks into [OfflineViewModel.kt](viewmodel/OfflineViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** OfflineScreen → OfflineViewModel → OfflineRepository → ProductSource + RoomProductCache → observed products → OfflineScreen.
 
 | File | Responsibility |
 | --- | --- |
-| [RoomProductCache.kt](data/RoomProductCache.kt) | Feature-specific API, cache, or demo storage adapter |
-| [OfflineScreen.kt](ui/OfflineScreen.kt) | Compose screen and UI event callbacks |
-| [OfflineViewModel.kt](viewmodel/OfflineViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [OfflineRepository.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/offlinecatalog/OfflineRepository.kt) | Kotlin reference models and behavior |
+| [OfflineRepository.kt](data/OfflineRepository.kt) | Feature repository, transport or persistence adapter |
+| [RoomProductCache.kt](data/RoomProductCache.kt) | Feature repository, transport or persistence adapter |
+| [ProductCache.kt](domain/ProductCache.kt) | Feature models, contracts and business rules |
+| [OfflineScreen.kt](ui/OfflineScreen.kt) | Compose screen and UI callbacks |
+| [OfflineViewModel.kt](viewmodel/OfflineViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -27,13 +30,13 @@ Load products with networking available. Reopen the screen offline after data ha
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 5-6.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [OfflineRepository.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/offlinecatalog/OfflineRepository.kt)
+**Reference Kotlin:** [OfflineRepository.kt](data/OfflineRepository.kt)
 
 ## Problem statement and acceptance criteria
 

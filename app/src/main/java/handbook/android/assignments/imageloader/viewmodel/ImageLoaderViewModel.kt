@@ -1,12 +1,12 @@
 package handbook.android.assignments.imageloader.viewmodel
 
-import handbook.android.assignments.imageloader.data.ImageDisk
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.imageloader.ByteLru
-import handbook.assignments.imageloader.ImageBytesLoader
+import handbook.android.assignments.imageloader.data.ByteLru
+import handbook.android.assignments.imageloader.data.ImageBytesLoader
+import handbook.android.assignments.imageloader.data.ImageDisk
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.*

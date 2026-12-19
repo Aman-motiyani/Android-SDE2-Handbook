@@ -3,9 +3,9 @@ package handbook.android.assignments.debouncedsearch.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.apiintegration.ProductSource
-import handbook.assignments.debouncedsearch.SearchState
-import handbook.assignments.debouncedsearch.searchStates
+import handbook.android.assignments.debouncedsearch.domain.SearchState
+import handbook.android.assignments.debouncedsearch.domain.searchStates
+import handbook.android.shared.domain.ProductSource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

@@ -1,7 +1,7 @@
 package handbook.android.assignments.apiintegration.data
 
 import androidx.room.*
-import handbook.shared.Product
+import handbook.android.shared.domain.Product
 import java.math.BigDecimal
 import java.math.RoundingMode
 import retrofit2.http.GET

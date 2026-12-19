@@ -2,10 +2,10 @@ package handbook.android.assignments.offlinecatalog.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import handbook.assignments.offlinecatalog.OfflineRepository
-import handbook.shared.ListState
-import handbook.shared.Product
-import handbook.shared.description
+import handbook.android.assignments.offlinecatalog.data.OfflineRepository
+import handbook.android.shared.domain.ListState
+import handbook.android.shared.domain.Product
+import handbook.android.shared.domain.description
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

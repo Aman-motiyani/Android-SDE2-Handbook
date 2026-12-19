@@ -1,9 +1,9 @@
 package handbook.android.assignments.drawingcanvas.viewmodel
 
 import androidx.lifecycle.ViewModel
-import handbook.assignments.drawingcanvas.Drawing
-import handbook.assignments.drawingcanvas.Point
-import handbook.assignments.drawingcanvas.Stroke
+import handbook.android.assignments.drawingcanvas.domain.Drawing
+import handbook.android.assignments.drawingcanvas.domain.Point
+import handbook.android.assignments.drawingcanvas.domain.Stroke
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

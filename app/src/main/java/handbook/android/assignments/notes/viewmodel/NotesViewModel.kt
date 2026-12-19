@@ -1,11 +1,11 @@
 package handbook.android.assignments.notes.viewmodel
 
-import handbook.android.assignments.notes.data.DemoNotes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import handbook.android.assignments.notes.data.DemoNotes
+import handbook.android.assignments.notes.domain.Note
+import handbook.android.assignments.notes.data.NotesRepository
 import handbook.android.shared.id
-import handbook.assignments.notes.Note
-import handbook.assignments.notes.NotesRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 

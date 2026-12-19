@@ -1,6 +1,5 @@
 package handbook.android.assignments.shoppingcart.ui
 
-import handbook.android.assignments.shoppingcart.viewmodel.CartViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.items
@@ -10,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import handbook.android.assignments.shoppingcart.viewmodel.CartViewModel
 import handbook.android.shared.DemoColumn
 import handbook.android.shared.id
 import handbook.android.shared.money

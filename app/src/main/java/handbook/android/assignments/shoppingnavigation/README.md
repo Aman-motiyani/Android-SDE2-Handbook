@@ -10,15 +10,18 @@ A feature-owned ViewModel keeps shared shopping state across the nested destinat
 
 ## Start here and follow the flow
 
-Start at [NavigationScreen.kt](ui/NavigationScreen.kt). Follow its callbacks into [NavigationViewModel.kt](viewmodel/NavigationViewModel.kt), then follow the core classes it calls.
+Start at [NavigationScreen.kt](ui/NavigationScreen.kt). Follow its callbacks into [NavigationViewModel.kt](viewmodel/NavigationViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** NavigationScreen → ShoppingGraph (products → details → cart / wishlist) → NavigationViewModel → CartStore → shared state across destinations.
 
 | File | Responsibility |
 | --- | --- |
-| [NavigationScreen.kt](ui/NavigationScreen.kt) | Compose screen and UI event callbacks |
-| [NavigationViewModel.kt](viewmodel/NavigationViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ShoppingDestination.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/shoppingnavigation/ShoppingDestination.kt) | Kotlin reference models and behavior |
+| [NavigationRepository.kt](data/NavigationRepository.kt) | Feature repository, transport or persistence adapter |
+| [ShoppingDestination.kt](domain/ShoppingDestination.kt) | Feature models, contracts and business rules |
+| [NavigationScreen.kt](ui/NavigationScreen.kt) | Compose screen and UI callbacks |
+| [NavigationViewModel.kt](viewmodel/NavigationViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +29,13 @@ Open product details, add a product to the cart, open Cart, then Wishlist. Retur
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 12.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ShoppingDestination.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/shoppingnavigation/ShoppingDestination.kt)
+**Reference Kotlin:** [ShoppingDestination.kt](domain/ShoppingDestination.kt)
 
 **Compose demo:** [NavigationScreen.kt](ui/NavigationScreen.kt). See the coverage report for remaining integrations.
 

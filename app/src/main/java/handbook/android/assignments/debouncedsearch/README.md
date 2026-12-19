@@ -10,15 +10,17 @@ SavedStateHandle retains the query. The search pipeline trims input, waits for a
 
 ## Start here and follow the flow
 
-Start at [SearchScreen.kt](ui/SearchScreen.kt). Follow its callbacks into [SearchViewModel.kt](viewmodel/SearchViewModel.kt), then follow the core classes it calls.
+Start at [SearchScreen.kt](ui/SearchScreen.kt). Follow its callbacks into [SearchViewModel.kt](viewmodel/SearchViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** SearchScreen.query → SavedStateHandle → searchStates (debounce/cancel) → SearchViewModel.state → ProductsList.
 
 | File | Responsibility |
 | --- | --- |
-| [SearchScreen.kt](ui/SearchScreen.kt) | Compose screen and UI event callbacks |
-| [SearchViewModel.kt](viewmodel/SearchViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [SearchPipeline.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/debouncedsearch/SearchPipeline.kt) | Kotlin reference models and behavior |
+| [SearchPipeline.kt](domain/SearchPipeline.kt) | Feature models, contracts and business rules |
+| [SearchScreen.kt](ui/SearchScreen.kt) | Compose screen and UI callbacks |
+| [SearchViewModel.kt](viewmodel/SearchViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +28,13 @@ Type several characters quickly, change the query while a search is running, the
 
 ## Testing and current limits
 
-The existing regression tests are in [SearchPipelineTests.kt](../../../../../../../../core/src/test/kotlin/handbook/assignments/debouncedsearch/SearchPipelineTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [SearchPipelineTests.kt](../../../../../../test/java/handbook/android/assignments/debouncedsearch/SearchPipelineTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 3-4.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [SearchPipeline.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/debouncedsearch/SearchPipeline.kt)
+**Reference Kotlin:** [SearchPipeline.kt](domain/SearchPipeline.kt)
 
 ## Problem statement and acceptance criteria
 

@@ -10,15 +10,18 @@ ReminderRepository coordinates storage and a scheduler. The Android demo impleme
 
 ## Start here and follow the flow
 
-Start at [RemindersScreen.kt](ui/RemindersScreen.kt). Follow its callbacks into [RemindersViewModel.kt](viewmodel/RemindersViewModel.kt), then follow the core classes it calls.
+Start at [RemindersScreen.kt](ui/RemindersScreen.kt). Follow its callbacks into [RemindersViewModel.kt](viewmodel/RemindersViewModel.kt), then follow its feature-local data and domain classes.
 
 **Runtime flow:** RemindersScreen save/edit/delete → RemindersViewModel → ReminderRepository → in-memory store and scheduler → rows/fired flows → screen.
 
 | File | Responsibility |
 | --- | --- |
-| [RemindersScreen.kt](ui/RemindersScreen.kt) | Compose screen and UI event callbacks |
-| [RemindersViewModel.kt](viewmodel/RemindersViewModel.kt) | Owns feature state, handles actions, and starts scoped work |
-| [ReminderRepository.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/notifications/ReminderRepository.kt) | Kotlin reference models and behavior |
+| [ReminderRepository.kt](data/ReminderRepository.kt) | Feature repository, transport or persistence adapter |
+| [ReminderModels.kt](domain/ReminderModels.kt) | Feature models, contracts and business rules |
+| [RemindersScreen.kt](ui/RemindersScreen.kt) | Compose screen and UI callbacks |
+| [RemindersViewModel.kt](viewmodel/RemindersViewModel.kt) | Feature state and scoped UI actions |
+
+Repositories and platform adapters belong in `data/`; assignment-specific models and rules belong in `domain/`. Only reused code lives in [shared](../../shared/README.md).
 
 ## Try the example
 
@@ -26,13 +29,13 @@ Enter a reminder and schedule it. Wait ten seconds for an in-app Fired entry; ed
 
 ## Testing and current limits
 
-The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty core flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 17-18.
 
 **Implementation status:** Study/demo implementation. The solution and remaining production work are explained in this guide.
 
-**Reference Kotlin:** [ReminderRepository.kt](../../../../../../../../core/src/main/kotlin/handbook/assignments/notifications/ReminderRepository.kt)
+**Reference Kotlin:** [ReminderRepository.kt](data/ReminderRepository.kt)
 
 **Compose demo:** [RemindersScreen.kt](ui/RemindersScreen.kt). See the coverage report for remaining integrations.
 
