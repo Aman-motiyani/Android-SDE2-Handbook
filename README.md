@@ -15,15 +15,31 @@ Each chapter contains the problem, architecture, code references, implementation
 
 ## Repository layout
 
+Start with the [assignment index](assignments/README.md). Every numbered folder contains the full study flow:
+
 ```text
-app/         Android Compose demos and platform adapters
-core/        Kotlin reference implementations and JVM tests
-chapters/    One study chapter per assignment
-docs/       Foundations, interview question bank, coverage, verification
-scripts/     Offline Kotlin smoke checks
-.github/     CI workflow for Android and JVM build checks
-HANDBOOK.md  Combined reading edition
+assignments/
+  01-api-integration-and-ui-state-management/
+    README.md       Requirements, flow map, edge cases, interview Q&A
+    android/        ProductsScreen.kt, ProductsViewModel.kt, ProductApi.kt
+    core/           A01Products.kt
+    test/           Assignment01Tests.kt
+  02-search-with-debounce/
+    README.md
+    android/        SearchScreen.kt, SearchViewModel.kt
+    core/           A02Search.kt
+    test/           Assignment02Tests.kt
+  ...               One folder for every assignment through 20
+app/src/main/       Thin activity, launcher, dependency container, shared UI
+core/src/main/      Shared Product/ListState models and error helpers
+docs/               Foundations, question bank, coverage, verification
+scripts/            JVM smoke scenarios covering all 20 assignments
+.github/            Android and JVM build workflow
 ```
+
+`MainActivity` only creates the container and launches the app. The [launcher](app/src/main/java/handbook/android/launcher/HandbookApp.kt) selects an assignment; each screen and ViewModel lives in that assignment's folder. Assignment 12 owns its nested navigation flow. Assignment 14 owns its playback service. Assignment 04 owns its Room adapter.
+
+The `app` and `core` Gradle files register each assignment's `android/`, `core/`, and optional `test/` folders as source roots. There is still one runnable Android app and one JVM module; each assignment is a separate package, rather than a standalone Gradle project. Shared presentation helpers live in `app/.../shared`, and the transfer engine is shared by assignments 08 and 16.
 
 ## Run
 
@@ -33,13 +49,8 @@ Open the repository in Android Studio with JDK 17 and SDK 35. Use Gradle 8.9 (th
 gradle :core:test :app:assembleDebug :app:testDebugUnitTest
 ```
 
-The authoring environment ran `./scripts/check-core.sh`: 20/20 JVM smoke scenarios passed. The Android build and device behavior have not been verified. The CI workflow is configured to build on GitHub but has not run yet.
+The assignment refactor has been built with JDK 17, Android SDK 35, and Gradle 8.11.1: JVM regression tests and the debug APK build pass. The smoke runner also covers all 20 assignments. Device behavior and live integrations still require emulator/device verification; see [verification](docs/Verification.md).
 
-## Hosting
+## Repository
 
-This is a local Git repository. No remote account has been selected and no code has been uploaded. After creating an empty repository on the chosen GitHub account, add its URL and push:
-
-```sh
-git remote add origin https://github.com/YOUR_ACCOUNT/Android-SDE2-Handbook.git
-git push -u origin main
-```
+Published at [Aman-motiyani/Android-SDE2-Handbook](https://github.com/Aman-motiyani/Android-SDE2-Handbook).

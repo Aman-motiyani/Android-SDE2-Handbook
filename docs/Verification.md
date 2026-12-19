@@ -1,12 +1,22 @@
 # Verification and limitations
 
-## Executed in authoring environment
+## Assignment refactor verification
 
-`./scripts/check-core.sh` compiled all 20 Kotlin reference sources using the installed Kotlin compiler and its bundled kotlinx-coroutines library. All 20 smoke scenarios passed, one per assignment. This is not a full test suite or proof of production correctness. Gradle-based JUnit/coroutines-test sources are supplied but were not executed here.
+The refactor was verified with JDK 17, Android SDK platform 35, Kotlin 2.0.21, and installed Gradle 8.11.1:
 
-## Not executed
+```sh
+gradle --no-daemon :core:test :app:assembleDebug :app:testDebugUnitTest
+```
 
-No Android SDK or Gradle installation was available. The Android app, KSP/Room generation, dependency resolution, Compose compilation, Media3 playback, network requests, and device tests have not been verified. The GitHub Actions workflow is included but has not run. A Gradle wrapper is not included; use Gradle 8.9 or generate a wrapper using a trusted Gradle installation. Dependency versions are pinned as an example, not asserted to be the newest available versions.
+All 10 existing JVM regression tests are retained in assignment-local `test/` folders. The Android debug build includes Compose compilation, KSP/Room generation, resource processing, manifest processing, and APK packaging. There are no Android unit test sources, so `:app:testDebugUnitTest` reports `NO-SOURCE`.
+
+The standalone JVM smoke runner exercises all 20 assignments. Relative documentation links and the 20 launcher routes were also checked after moving files. Source roots are registered in the existing `app` and `core` Gradle modules.
+
+## Not verified on a device
+
+Media3 playback, live HTTP calls, permission handling, background lifecycle behavior, and UI interactions have not been exercised on an emulator or device during this refactor. The examples retain their original in-memory and simulated integrations; this change organizes the study flows rather than completing those integrations.
+
+A Gradle wrapper is not bundled. CI retains the original workflow with Gradle 8.9; local verification used the available Gradle 8.11.1. Dependency versions are unchanged.
 
 ## Build locally
 

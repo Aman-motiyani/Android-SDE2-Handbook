@@ -1,36 +1,99 @@
 # Android SDE-2 Machine Coding Handbook
 
-- [01. API Integration and UI State Management](chapters/01-api-integration-and-ui-state-management.md)
-- [02. Search with Debounce](chapters/02-search-with-debounce.md)
-- [03. Pagination and Infinite Scrolling](chapters/03-pagination-and-infinite-scrolling.md)
-- [04. Offline-First Application](chapters/04-offline-first-application.md)
-- [05. Custom Image Loader](chapters/05-custom-image-loader.md)
-- [06. Concurrent Ticket Booking](chapters/06-concurrent-ticket-booking.md)
-- [07. Chat Application](chapters/07-chat-application.md)
-- [08. Download Manager](chapters/08-download-manager.md)
-- [09. Shopping Cart and Wishlist](chapters/09-shopping-cart-and-wishlist.md)
-- [10. Notes Application](chapters/10-notes-application.md)
-- [11. Event Logger and Analytics SDK](chapters/11-event-logger-and-analytics-sdk.md)
-- [12. Multi-Screen Application and Navigation](chapters/12-multi-screen-application-and-navigation.md)
-- [13. Timer and Stopwatch](chapters/13-timer-and-stopwatch.md)
-- [14. Music Player](chapters/14-music-player.md)
-- [15. Location Tracking](chapters/15-location-tracking.md)
-- [16. File Upload Manager](chapters/16-file-upload-manager.md)
-- [17. Custom Canvas and Drawing Component](chapters/17-custom-canvas-and-drawing-component.md)
-- [18. Multi-Source API Aggregator](chapters/18-multi-source-api-aggregator.md)
-- [19. Notification System](chapters/19-notification-system.md)
-- [20. Real-Time Dashboard](chapters/20-real-time-dashboard.md)
+- [01. API Integration and UI State Management](assignments/01-api-integration-and-ui-state-management/README.md)
+- [02. Search with Debounce](assignments/02-search-with-debounce/README.md)
+- [03. Pagination and Infinite Scrolling](assignments/03-pagination-and-infinite-scrolling/README.md)
+- [04. Offline-First Application](assignments/04-offline-first-application/README.md)
+- [05. Custom Image Loader](assignments/05-custom-image-loader/README.md)
+- [06. Concurrent Ticket Booking](assignments/06-concurrent-ticket-booking/README.md)
+- [07. Chat Application](assignments/07-chat-application/README.md)
+- [08. Download Manager](assignments/08-download-manager/README.md)
+- [09. Shopping Cart and Wishlist](assignments/09-shopping-cart-and-wishlist/README.md)
+- [10. Notes Application](assignments/10-notes-application/README.md)
+- [11. Event Logger and Analytics SDK](assignments/11-event-logger-and-analytics-sdk/README.md)
+- [12. Multi-Screen Application and Navigation](assignments/12-multi-screen-application-and-navigation/README.md)
+- [13. Timer and Stopwatch](assignments/13-timer-and-stopwatch/README.md)
+- [14. Music Player](assignments/14-music-player/README.md)
+- [15. Location Tracking](assignments/15-location-tracking/README.md)
+- [16. File Upload Manager](assignments/16-file-upload-manager/README.md)
+- [17. Custom Canvas and Drawing Component](assignments/17-custom-canvas-and-drawing-component/README.md)
+- [18. Multi-Source API Aggregator](assignments/18-multi-source-api-aggregator/README.md)
+- [19. Notification System](assignments/19-notification-system/README.md)
+- [20. Real-Time Dashboard](assignments/20-real-time-dashboard/README.md)
 
-See [Foundations](docs/Foundations.md) and [Verification](docs/Verification.md). Each chapter below includes the answer and reference implementation scope.
+# Common foundations
 
+Use this chapter before reading the assignment solutions. The code is deliberately small enough to explain in a 60–90 minute machine-coding round. Prefer a working core over speculative layers.
+
+## Architecture and Compose
+
+- **UI:** immutable state in a ViewModel, events from the Composable, effects only for lifecycle-bound work. Collect StateFlow with `collectAsStateWithLifecycle()`. Avoid networking inside composition. Stable keys preserve row identity; they do not alone prevent recomposition. `remember` survives recomposition; `rememberSaveable` survives supported saved-state recreation. A ViewModel survives configuration changes, not arbitrary process death. Persist durable business state to Room; restore small navigation and input parameters with SavedStateHandle.
+- **Repository:** hides remote/local data sources and owns consistency. Use a domain use case only for genuine orchestration or business rules. DTO, entity and domain models serve different contracts; mapping prevents persistence/network schema from leaking into UI.
+- **Dependency injection:** constructor injection and explicit factories are sufficient for small exercises. Hilt is useful when scopes and dependency graphs grow. Never create repositories on every recomposition.
+
+```kotlin
+class ScreenVM(private val repository: Repository) : ViewModel() {
+    private val _state = MutableStateFlow(UiState())
+    val state = _state.asStateFlow()
+    fun refresh() = viewModelScope.launch {
+        // Update loading state, call a main-safe repository, handle errors.
+    }
+}
+// Illustrative fragment; Repository and UiState are feature-specific.
+```
+
+## Coroutines and Flow
+
+- A suspend function can suspend without blocking the thread; it is not automatically dispatched to a background thread. Make blocking I/O main-safe with `withContext(Dispatchers.IO)` and use Default for substantial CPU work. Retrofit suspend calls already use asynchronous network execution.
+- A coroutine scope owns children. `coroutineScope` fails siblings on an unhandled child failure; `supervisorScope` isolates child failures but each failure still needs handling. `async` returns Deferred; use `await` to observe its result. Launch independent work before awaiting it. Never catch and swallow `CancellationException`.
+- Cold Flow starts per collector. StateFlow is hot, always has a value, and conflates equal state. SharedFlow is a hot broadcast with configurable replay and buffering; it is not a durable event queue. `stateIn` and `shareIn` make sharing explicit; `WhileSubscribed` balances UI lifecycle and connection cost.
+- `combine` uses latest values after every input has emitted; `zip` pairs one-to-one; `merge` interleaves values. `flatMapLatest` cancels the previous inner stream. Debounce before switching delays cancellation until the next stable query; debounce inside the switched flow cancels immediately. `buffer` allows producer/consumer overlap; `conflate` skips intermediate values. Do not drop transactional events indiscriminately.
+- Mutex protects multi-step shared invariants across suspensions. Atomic primitives are appropriate for single-variable atomic changes, not arbitrary business transactions. Semaphore bounds simultaneous work. Never hold an unrelated global lock during network I/O. A client Mutex cannot protect server inventory across devices.
+
+## Networking and persistence
+
+Use timeouts, classify retryable failures, and use bounded backoff with jitter. A retry after an ambiguous write can duplicate side effects: use an idempotency key and server deduplication. Keep old content on refresh errors when it remains useful. Pagination needs separate append state and a generation or cancellation rule to discard stale responses. In offline-first apps, Room is the displayed source of truth, and remote refresh writes into a transaction. Synchronization needs a conflict policy; last-write-wins by local wall-clock time is not generally safe.
+
+## Background work and system APIs
+
+WorkManager is for durable, deferrable work; it is not an exact alarm scheduler or universal way to run indefinitely. Foreground services require appropriate service types, permissions, notification and valid launch conditions. Media3 MediaSessionService owns playback; UI connects through a MediaController. AlarmManager is for genuinely time-based alarms, subject to exact-alarm restrictions; reboot recovery requires persisted schedules. Track location only with permissions and explicit user intent; stop callbacks when no longer needed. Use content URI streams and retain URI grants only when necessary; never assume a filesystem path.
+
+## Testing
+
+Inject fakes, clocks and dispatchers. For coroutine virtual-time tests use `runTest`, `StandardTestDispatcher`, `runCurrent`, `advanceTimeBy` and `advanceUntilIdle` as appropriate. For never-ending flows cancel collectors or use backgroundScope. Test success, empty, error, stale responses, duplicate triggers, cancellation and retry. Test business invariants (inventory never negative, cart totals correct) instead of merely checking calls. Test Room migrations, Retrofit contracts, service lifecycle and Compose semantics separately; JVM unit tests cannot verify those Android integrations.
+
+## Official documentation for revision
+
+- [Android architecture](https://developer.android.com/topic/architecture)
+- [Compose state](https://developer.android.com/develop/ui/compose/state)
+- [Kotlin coroutines](https://kotlinlang.org/docs/coroutines-overview.html)
+- [Room](https://developer.android.com/training/data-storage/room)
+- [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
+- [Media3](https://developer.android.com/media/media3)
+
+
+---
 
 # 01. API Integration and UI State Management
 
+## Follow this assignment
+
+1. Start at [ProductsScreen.kt](assignments/01-api-integration-and-ui-state-management/android/ProductsScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [ProductsViewModel.kt](assignments/01-api-integration-and-ui-state-management/android/ProductsViewModel.kt).
+3. Read [A01Products.kt](assignments/01-api-integration-and-ui-state-management/core/A01Products.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** ProductApi → ProductSource → ProductRepository → ProductStore.state → ProductsViewModel → ProductsScreen.
+
+**Regression tests:** [test/](assignments/01-api-integration-and-ui-state-management/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
 **Syllabus:** Google Keep Document.pdf, pp. 3.
 
-**Implementation status:** Android demo: ProductData.kt and MainActivity.kt / ProductsVM.
+**Implementation status:** Android demo: android/ProductsViewModel.
 
-**Reference Kotlin:** [A01Products.kt](core/src/main/kotlin/handbook/A01Products.kt)
+**Reference Kotlin:** [A01Products.kt](assignments/01-api-integration-and-ui-state-management/core/A01Products.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -38,11 +101,11 @@ Fetch https://fakestoreapi.com/products and show image, title, price, category. 
 
 ## Architecture and data flow
 
-ProductApi -> ProductSource -> ProductRepository.products() -> ProductStore.state -> ProductsVM -> lifecycle-aware Compose. ProductDTO maps decimal price to minor units. No use case until business logic warrants one.
+ProductApi -> ProductSource -> ProductRepository.products() -> ProductStore.state -> ProductsViewModel -> lifecycle-aware Compose. ProductDTO maps decimal price to minor units. No use case until business logic warrants one.
 
 ## Implementation explanation
 
-ProductRepository emits Loading then Success or Error. attempt() rethrows CancellationException. ProductStore.tryLock drops overlapping refreshes; a finally block releases the gate. Success replaces data; error retains old items. ProductsVM owns refresh in viewModelScope. Coil loads thumbnails, LazyColumn keys use product ID.
+ProductRepository emits Loading then Success or Error. attempt() rethrows CancellationException. ProductStore.tryLock drops overlapping refreshes; a finally block releases the gate. Success replaces data; error retains old items. ProductsViewModel owns refresh in viewModelScope. Coil loads thumbnails, LazyColumn keys use product ID.
 
 ## Edge cases and testing plan
 
@@ -98,16 +161,30 @@ Inject ProductSource fakes returning data, empty data, delayed data or errors. A
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 02. Search with Debounce
 
+## Follow this assignment
+
+1. Start at [SearchScreen.kt](assignments/02-search-with-debounce/android/SearchScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [SearchViewModel.kt](assignments/02-search-with-debounce/android/SearchViewModel.kt).
+3. Read [A02Search.kt](assignments/02-search-with-debounce/core/A02Search.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** SearchScreen.query → SavedStateHandle → searchStates (debounce/cancel) → SearchViewModel.state → ProductsList.
+
+**Regression tests:** [test/](assignments/02-search-with-debounce/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
+**Remote contract:** [ProductSource from assignment 01](assignments/01-api-integration-and-ui-state-management/core/A01Products.kt), provided by the application container.
+
 **Syllabus:** Google Keep Document.pdf, pp. 3-4.
 
-**Implementation status:** Android demo: MainActivity.kt / SearchVM.
+**Implementation status:** Android demo: android/SearchViewModel.
 
-**Reference Kotlin:** [A02Search.kt](core/src/main/kotlin/handbook/A02Search.kt)
+**Reference Kotlin:** [A02Search.kt](assignments/02-search-with-debounce/core/A02Search.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -175,16 +252,28 @@ Advance virtual time by 399 ms and check no request; advance one more millisecon
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 03. Pagination and Infinite Scrolling
 
+## Follow this assignment
+
+1. Start at [PaginationScreen.kt](assignments/03-pagination-and-infinite-scrolling/android/PaginationScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [PaginationViewModel.kt](assignments/03-pagination-and-infinite-scrolling/android/PaginationViewModel.kt).
+3. Read [A03Pagination.kt](assignments/03-pagination-and-infinite-scrolling/core/A03Pagination.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** PaginationScreen scroll/refresh → PaginationViewModel → Pager.load → PageState → pagination content.
+
+**Regression tests:** [test/](assignments/03-pagination-and-infinite-scrolling/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
 **Syllabus:** Google Keep Document.pdf, pp. 4-5.
 
-**Implementation status:** Android demo: MainActivity.kt / PagerVM and PaginationScreen.
+**Implementation status:** Android demo: android/PaginationViewModel and PaginationScreen.
 
-**Reference Kotlin:** [A03Pagination.kt](core/src/main/kotlin/handbook/A03Pagination.kt)
+**Reference Kotlin:** [A03Pagination.kt](assignments/03-pagination-and-infinite-scrolling/core/A03Pagination.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -192,7 +281,7 @@ Load first page, next near bottom, distinguish loading modes, retry same page, d
 
 ## Architecture and data flow
 
-LazyListState threshold -> PagerVM -> Pager -> mock page source. PageState tracks items, next page, busy, end and error. Generation identifies refresh epoch.
+LazyListState threshold -> PaginationViewModel -> Pager -> mock page source. PageState tracks items, next page, busy, end and error. Generation identifies refresh epoch.
 
 ## Implementation explanation
 
@@ -252,16 +341,28 @@ It manages refresh/append/prepend, invalidation, load states, retries and page l
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 04. Offline-First Application
 
+## Follow this assignment
+
+1. Start at [OfflineScreen.kt](assignments/04-offline-first-application/android/OfflineScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [OfflineViewModel.kt](assignments/04-offline-first-application/android/OfflineViewModel.kt).
+3. Read [A04Offline.kt](assignments/04-offline-first-application/core/A04Offline.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** OfflineScreen → OfflineViewModel → OfflineRepository → ProductSource + RoomProductCache → observed products → OfflineScreen.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
+**Remote contract:** [ProductSource from assignment 01](assignments/01-api-integration-and-ui-state-management/core/A01Products.kt), provided by the application container.
+
 **Syllabus:** Google Keep Document.pdf, pp. 5-6.
 
-**Implementation status:** Android demo: ProductData.kt / RoomProductCache and MainActivity.kt / OfflineVM.
+**Implementation status:** Android demo: android/RoomProductCache and android/OfflineViewModel.
 
-**Reference Kotlin:** [A04Offline.kt](core/src/main/kotlin/handbook/A04Offline.kt)
+**Reference Kotlin:** [A04Offline.kt](assignments/04-offline-first-application/core/A04Offline.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -329,18 +430,30 @@ Verify cached stream stays unchanged on failure and updates after successful tra
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 05. Custom Image Loader
+
+## Follow this assignment
+
+1. Start at [ImageLoaderScreen.kt](assignments/05-custom-image-loader/android/ImageLoaderScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [ImageLoaderViewModel.kt](assignments/05-custom-image-loader/android/ImageLoaderViewModel.kt).
+3. Read [A05ImageLoader.kt](assignments/05-custom-image-loader/core/A05ImageLoader.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** ImageLoaderScreen URL → ImageLoaderViewModel.bitmap → ImageBytesLoader → memory cache / ImageDisk / HTTP → decoded bitmap → screen.
+
+**Regression tests:** [test/](assignments/05-custom-image-loader/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 6-7.
 
 **Implementation status:** Compose URL loading with HTTP, byte LRU, disk adapter and sampled Bitmap decoding; disk budget and Bitmap LRU pending.
 
-**Reference Kotlin:** [A05ImageLoader.kt](core/src/main/kotlin/handbook/A05ImageLoader.kt)
+**Reference Kotlin:** [A05ImageLoader.kt](assignments/05-custom-image-loader/core/A05ImageLoader.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/05-custom-image-loader/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -408,16 +521,28 @@ Robust lifecycle handling, caching policies, bitmap transformations, decoding, p
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 06. Concurrent Ticket Booking
 
+## Follow this assignment
+
+1. Start at [BookingScreen.kt](assignments/06-concurrent-ticket-booking/android/BookingScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [BookingViewModel.kt](assignments/06-concurrent-ticket-booking/android/BookingViewModel.kt).
+3. Read [A06Booking.kt](assignments/06-concurrent-ticket-booking/core/A06Booking.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** BookingScreen.book → BookingViewModel → concurrent BookingService.book calls → inventory snapshot → screen.
+
+**Regression tests:** [test/](assignments/06-concurrent-ticket-booking/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
 **Syllabus:** Google Keep Document.pdf, pp. 7.
 
-**Implementation status:** Android demo: ExtraDemos.kt / BookingVM; JVM stress scenario verified.
+**Implementation status:** Android demo: android/BookingViewModel; JVM stress scenario verified.
 
-**Reference Kotlin:** [A06Booking.kt](core/src/main/kotlin/handbook/A06Booking.kt)
+**Reference Kotlin:** [A06Booking.kt](assignments/06-concurrent-ticket-booking/core/A06Booking.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -485,18 +610,28 @@ Sum of confirmed quantities plus remaining equals initial inventory; remaining n
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 07. Chat Application
+
+## Follow this assignment
+
+1. Start at [ChatScreen.kt](assignments/07-chat-application/android/ChatScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [ChatViewModel.kt](assignments/07-chat-application/android/ChatViewModel.kt).
+3. Read [A07Chat.kt](assignments/07-chat-application/core/A07Chat.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** ChatScreen send/retry/receive → ChatViewModel → ChatRepository → DemoMessages + fake transport → message flow → screen.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 8.
 
 **Implementation status:** Compose chat with fake transport and memory store; Room, WebSocket, paging and durable queue pending.
 
-**Reference Kotlin:** [A07Chat.kt](core/src/main/kotlin/handbook/A07Chat.kt)
+**Reference Kotlin:** [A07Chat.kt](assignments/07-chat-application/core/A07Chat.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/07-chat-application/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -564,18 +699,30 @@ Connection disconnected does not imply every message failed; each message has in
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 08. Download Manager
+
+## Follow this assignment
+
+1. Start at [DownloadScreen.kt](assignments/08-download-manager/android/DownloadScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [DownloadViewModel.kt](assignments/08-download-manager/android/DownloadViewModel.kt).
+3. Read [A08Transfers.kt](assignments/08-download-manager/core/A08Transfers.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** DownloadScreen queue/pause/cancel → DownloadViewModel → TransferManager → simulated progress → shared TransferContent.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
+**Shared pieces:** the [transfer engine](assignments/08-download-manager/core/A08Transfers.kt) and [transfer renderer](app/src/main/java/handbook/android/shared/TransferContent.kt). Each assignment owns its screen and ViewModel.
 
 **Syllabus:** Google Keep Document.pdf, pp. 8-9.
 
 **Implementation status:** Compose simulated transfer scheduler; HTTP file adapter, durable workers and byte-range resume pending.
 
-**Reference Kotlin:** [A08Transfers.kt](core/src/main/kotlin/handbook/A08Transfers.kt)
+**Reference Kotlin:** [A08Transfers.kt](assignments/08-download-manager/core/A08Transfers.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/08-download-manager/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -643,18 +790,30 @@ Emit on meaningful byte/time intervals, keeping exact internal count; frequent p
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 09. Shopping Cart and Wishlist
+
+## Follow this assignment
+
+1. Start at [CartScreen.kt](assignments/09-shopping-cart-and-wishlist/android/CartScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [CartViewModel.kt](assignments/09-shopping-cart-and-wishlist/android/CartViewModel.kt).
+3. Read [A09Cart.kt](assignments/09-shopping-cart-and-wishlist/core/A09Cart.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** CartScreen quantity/wishlist/coupon → CartViewModel → CartStore → CartState → screen.
+
+**Regression tests:** [test/](assignments/09-shopping-cart-and-wishlist/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 9-10.
 
 **Implementation status:** Compose cart/wishlist/coupon; in-memory persistence; Room and server sync pending.
 
-**Reference Kotlin:** [A09Cart.kt](core/src/main/kotlin/handbook/A09Cart.kt)
+**Reference Kotlin:** [A09Cart.kt](assignments/09-shopping-cart-and-wishlist/core/A09Cart.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/09-shopping-cart-and-wishlist/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -722,18 +881,28 @@ Use server versions and merge/replace policy; handle conflict and idempotent upd
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 10. Notes Application
+
+## Follow this assignment
+
+1. Start at [NotesScreen.kt](assignments/10-notes-application/android/NotesScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [NotesViewModel.kt](assignments/10-notes-application/android/NotesViewModel.kt).
+3. Read [A10Notes.kt](assignments/10-notes-application/core/A10Notes.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** NotesScreen search/save/delete/undo → NotesViewModel → NotesRepository → DemoNotes → notes flow → screen.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 10-11.
 
 **Implementation status:** Compose notes CRUD/search/sort/undo; in-memory store, Room and process restoration pending.
 
-**Reference Kotlin:** [A10Notes.kt](core/src/main/kotlin/handbook/A10Notes.kt)
+**Reference Kotlin:** [A10Notes.kt](assignments/10-notes-application/core/A10Notes.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/10-notes-application/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -801,18 +970,28 @@ Their lifecycle and state responsibilities differ. Shared repository synchronize
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 11. Event Logger and Analytics SDK
+
+## Follow this assignment
+
+1. Start at [AnalyticsScreen.kt](assignments/11-event-logger-and-analytics-sdk/android/AnalyticsScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [AnalyticsViewModel.kt](assignments/11-event-logger-and-analytics-sdk/android/AnalyticsViewModel.kt).
+3. Read [A11Analytics.kt](assignments/11-event-logger-and-analytics-sdk/core/A11Analytics.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** AnalyticsScreen log/flush → AnalyticsViewModel → AnalyticsClient → DemoEvents + simulated acknowledgement → pending/status → screen.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 11-12.
 
 **Implementation status:** Compose SDK demo with fake acknowledgements and memory queue; Room and WorkManager pending.
 
-**Reference Kotlin:** [A11Analytics.kt](core/src/main/kotlin/handbook/A11Analytics.kt)
+**Reference Kotlin:** [A11Analytics.kt](assignments/11-event-logger-and-analytics-sdk/core/A11Analytics.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/11-event-logger-and-analytics-sdk/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -880,18 +1059,30 @@ Seed more than batch size, mock partial ack and errors, assert selected IDs, ret
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 12. Multi-Screen Application and Navigation
+
+## Follow this assignment
+
+1. Start at [NavigationScreen.kt](assignments/12-multi-screen-application-and-navigation/android/NavigationScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [NavigationViewModel.kt](assignments/12-multi-screen-application-and-navigation/android/NavigationViewModel.kt).
+3. Read [A12Navigation.kt](assignments/12-multi-screen-application-and-navigation/core/A12Navigation.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** NavigationScreen → ShoppingGraph (products → details → cart / wishlist) → NavigationViewModel → CartStore → shared state across destinations.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
+**Cart logic:** this assignment owns its ViewModel and shopping graph and reuses [the cart domain from assignment 09](assignments/09-shopping-cart-and-wishlist/core/A09Cart.kt).
 
 **Syllabus:** Google Keep Document.pdf, pp. 12.
 
 **Implementation status:** Compose nested shopping graph, ID arguments and shared cart; deep links and durable restoration pending.
 
-**Reference Kotlin:** [A12Navigation.kt](core/src/main/kotlin/handbook/A12Navigation.kt)
+**Reference Kotlin:** [A12Navigation.kt](assignments/12-multi-screen-application-and-navigation/core/A12Navigation.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/12-multi-screen-application-and-navigation/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -959,16 +1150,28 @@ Inject fake repositories and TestNavHostController, click screen actions, assert
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 13. Timer and Stopwatch
 
+## Follow this assignment
+
+1. Start at [StopwatchScreen.kt](assignments/13-timer-and-stopwatch/android/StopwatchScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [StopwatchViewModel.kt](assignments/13-timer-and-stopwatch/android/StopwatchViewModel.kt).
+3. Read [A13Timer.kt](assignments/13-timer-and-stopwatch/core/A13Timer.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** StopwatchScreen start/pause/lap/reset → StopwatchViewModel → monotonic Stopwatch → display/laps flows → screen.
+
+**Regression tests:** [test/](assignments/13-timer-and-stopwatch/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
 **Syllabus:** Google Keep Document.pdf, pp. 12-13.
 
-**Implementation status:** Android demo: ExtraDemos.kt / StopwatchVM.
+**Implementation status:** Android demo: android/StopwatchViewModel.
 
-**Reference Kotlin:** [A13Timer.kt](core/src/main/kotlin/handbook/A13Timer.kt)
+**Reference Kotlin:** [A13Timer.kt](assignments/13-timer-and-stopwatch/core/A13Timer.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -1036,18 +1239,28 @@ Small timer state such as start, accumulated and running flag; use durable stora
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 14. Music Player
+
+## Follow this assignment
+
+1. Start at [MusicScreen.kt](assignments/14-music-player/android/MusicScreen.kt), the Compose entry point.
+2. Follow `MusicScreen` into [PlaybackService.kt](assignments/14-music-player/android/PlaybackService.kt), the Media3 service.
+3. Read [A14Player.kt](assignments/14-music-player/core/A14Player.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** MusicScreen document picker → MediaController → PlaybackService → ExoPlayer / MediaSession → position and playback state → screen.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 13-14.
 
 **Implementation status:** Compose document picker and MediaController plus MediaSessionService; device verification and durable URI grants pending.
 
-**Reference Kotlin:** [A14Player.kt](core/src/main/kotlin/handbook/A14Player.kt)
+**Reference Kotlin:** [A14Player.kt](assignments/14-music-player/core/A14Player.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/14-music-player/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -1115,18 +1328,28 @@ No. OS restrictions still apply; user-initiated playback and correctly declared 
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 15. Location Tracking
+
+## Follow this assignment
+
+1. Start at [LocationScreen.kt](assignments/15-location-tracking/android/LocationScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [LocationViewModel.kt](assignments/15-location-tracking/android/LocationViewModel.kt).
+3. Read [A15Location.kt](assignments/15-location-tracking/core/A15Location.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** LocationScreen toggle → LocationViewModel → simulated coordinates → filteredLocations → history flow → screen.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 14-15.
 
 **Implementation status:** Compose simulated coordinates/history; real permission, fused provider and service pending.
 
-**Reference Kotlin:** [A15Location.kt](core/src/main/kotlin/handbook/A15Location.kt)
+**Reference Kotlin:** [A15Location.kt](assignments/15-location-tracking/core/A15Location.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/15-location-tracking/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -1194,18 +1417,30 @@ Inject deterministic Flow of synthetic points and permission state; test filteri
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 16. File Upload Manager
+
+## Follow this assignment
+
+1. Start at [UploadScreen.kt](assignments/16-file-upload-manager/android/UploadScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [UploadViewModel.kt](assignments/16-file-upload-manager/android/UploadViewModel.kt).
+3. Read [A16Upload.kt](assignments/16-file-upload-manager/core/A16Upload.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** UploadScreen document URI/queue/pause/cancel → UploadViewModel → TransferManager (assignment 08) → simulated progress → shared TransferContent.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
+**Shared pieces:** the [transfer engine](assignments/08-download-manager/core/A08Transfers.kt) and [transfer renderer](app/src/main/java/handbook/android/shared/TransferContent.kt). Each assignment owns its screen and ViewModel.
 
 **Syllabus:** Google Keep Document.pdf, pp. 15.
 
 **Implementation status:** Compose document picker and simulated scheduler; actual multipart streaming, URI grants and persistence pending.
 
-**Reference Kotlin:** [A16Upload.kt](core/src/main/kotlin/handbook/A16Upload.kt)
+**Reference Kotlin:** [A16Upload.kt](assignments/16-file-upload-manager/core/A16Upload.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/16-file-upload-manager/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -1273,16 +1508,28 @@ Fake delayed transport, track active count, assert monotonic progress and termin
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 17. Custom Canvas and Drawing Component
 
+## Follow this assignment
+
+1. Start at [DrawingScreen.kt](assignments/17-custom-canvas-and-drawing-component/android/DrawingScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [DrawingViewModel.kt](assignments/17-custom-canvas-and-drawing-component/android/DrawingViewModel.kt).
+3. Read [A17Drawing.kt](assignments/17-custom-canvas-and-drawing-component/core/A17Drawing.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** DrawingScreen drag gesture → DrawingViewModel → Drawing.add/undo/redo/clear → drawing flow → Canvas.
+
+**Regression tests:** [test/](assignments/17-custom-canvas-and-drawing-component/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
 **Syllabus:** Google Keep Document.pdf, pp. 15-16.
 
-**Implementation status:** Android demo: ExtraDemos.kt / DrawingVM and Canvas gesture sample.
+**Implementation status:** Android demo: android/DrawingViewModel and Canvas gesture sample.
 
-**Reference Kotlin:** [A17Drawing.kt](core/src/main/kotlin/handbook/A17Drawing.kt)
+**Reference Kotlin:** [A17Drawing.kt](assignments/17-custom-canvas-and-drawing-component/core/A17Drawing.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -1350,16 +1597,28 @@ Deterministic undo/redo/clear/erase invariants, history bounds and coordinate ma
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 18. Multi-Source API Aggregator
 
+## Follow this assignment
+
+1. Start at [AggregationScreen.kt](assignments/18-multi-source-api-aggregator/android/AggregationScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [AggregationViewModel.kt](assignments/18-multi-source-api-aggregator/android/AggregationViewModel.kt).
+3. Read [A18Aggregator.kt](assignments/18-multi-source-api-aggregator/core/A18Aggregator.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** AggregationScreen refresh → AggregationViewModel → dashboard independent mock sources → per-section results → screen.
+
+**Regression tests:** [test/](assignments/18-multi-source-api-aggregator/test).
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
+
 **Syllabus:** Google Keep Document.pdf, pp. 16-17.
 
-**Implementation status:** Android demo: ExtraDemos.kt / AggregationVM; mock independent sources.
+**Implementation status:** Android demo: android/AggregationViewModel; mock independent sources.
 
-**Reference Kotlin:** [A18Aggregator.kt](core/src/main/kotlin/handbook/A18Aggregator.kt)
+**Reference Kotlin:** [A18Aggregator.kt](assignments/18-multi-source-api-aggregator/core/A18Aggregator.kt)
 
 ## Problem statement and acceptance criteria
 
@@ -1427,18 +1686,28 @@ Use runTest with fake sources and controlled delays; assert each starts before f
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 19. Notification System
+
+## Follow this assignment
+
+1. Start at [RemindersScreen.kt](assignments/19-notification-system/android/RemindersScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [RemindersViewModel.kt](assignments/19-notification-system/android/RemindersViewModel.kt).
+3. Read [A19Reminders.kt](assignments/19-notification-system/core/A19Reminders.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** RemindersScreen save/edit/delete → RemindersViewModel → ReminderRepository → in-memory store and scheduler → rows/fired flows → screen.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 17-18.
 
 **Implementation status:** Compose in-app reminder scheduler; OS alarms/notifications, persistence and reboot recovery pending.
 
-**Reference Kotlin:** [A19Reminders.kt](core/src/main/kotlin/handbook/A19Reminders.kt)
+**Reference Kotlin:** [A19Reminders.kt](assignments/19-notification-system/core/A19Reminders.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/19-notification-system/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 
@@ -1506,18 +1775,28 @@ Explain limitation when exactness is core, offer inexact fallback where acceptab
 
 Read the reference Kotlin file, trace the architecture above, and be able to explain every trade-off in the interview Q&A. Implement the remaining work before claiming full syllabus coverage.
 
-
 ---
 
 # 20. Real-Time Dashboard
+
+## Follow this assignment
+
+1. Start at [RealtimeScreen.kt](assignments/20-real-time-dashboard/android/RealtimeScreen.kt), the Compose entry point.
+2. Follow callbacks and state in [RealtimeViewModel.kt](assignments/20-real-time-dashboard/android/RealtimeViewModel.kt).
+3. Read [A20Realtime.kt](assignments/20-real-time-dashboard/core/A20Realtime.kt) for this assignment's Kotlin models and core behavior.
+4. Continue below for the original problem, edge cases, revision notes, and interview Q&A.
+
+**Runtime flow:** RealtimeScreen pause/resume → RealtimeViewModel → mock metric streams → liveMetrics → metrics flow → screen.
+
+**Smoke coverage:** [the shared JVM smoke runner](scripts/Smoke.kt) exercises this assignment alongside the other 19.
 
 **Syllabus:** Google Keep Document.pdf, pp. 18-19.
 
 **Implementation status:** Compose dashboard with mock Flow streams and pause/resume; WebSocket reconnection and load testing pending.
 
-**Reference Kotlin:** [A20Realtime.kt](core/src/main/kotlin/handbook/A20Realtime.kt)
+**Reference Kotlin:** [A20Realtime.kt](assignments/20-real-time-dashboard/core/A20Realtime.kt)
 
-**Compose demo:** [RemainingDemos.kt](app/src/main/java/handbook/android/RemainingDemos.kt). See the coverage report for missing production integrations.
+**Compose demo:** [android/](assignments/20-real-time-dashboard/android). See the coverage report for missing production integrations.
 
 ## Problem statement and acceptance criteria
 

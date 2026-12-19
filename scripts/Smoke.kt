@@ -1,51 +1,193 @@
-import handbook.*
+import handbook.assignments.a01_api_integration_and_ui_state_management.*
+import handbook.assignments.a02_search_with_debounce.*
+import handbook.assignments.a03_pagination_and_infinite_scrolling.*
+import handbook.assignments.a04_offline_first_application.*
+import handbook.assignments.a05_custom_image_loader.*
+import handbook.assignments.a06_concurrent_ticket_booking.*
+import handbook.assignments.a07_chat_application.*
+import handbook.assignments.a08_download_manager.*
+import handbook.assignments.a09_shopping_cart_and_wishlist.*
+import handbook.assignments.a10_notes_application.*
+import handbook.assignments.a11_event_logger_and_analytics_sdk.*
+import handbook.assignments.a12_multi_screen_application_and_navigation.*
+import handbook.assignments.a13_timer_and_stopwatch.*
+import handbook.assignments.a14_music_player.*
+import handbook.assignments.a15_location_tracking.*
+import handbook.assignments.a16_file_upload_manager.*
+import handbook.assignments.a17_custom_canvas_and_drawing_component.*
+import handbook.assignments.a18_multi_source_api_aggregator.*
+import handbook.assignments.a19_notification_system.*
+import handbook.assignments.a20_real_time_dashboard.*
+import handbook.shared.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+
 fun main() = runBlocking {
     val p = Product(1, "Test", 100)
-    val store = ProductStore(ProductRepository { listOf(p) }); store.refresh(); check(store.state.value.items == listOf(p))
-    val states = searchStates(flowOf("old", "new"), { listOf(p.copy(title = it)) }, 5).toList(); check(states.last().result.items.single().title == "new")
-    val pager = Pager { Page(listOf(p), 2) }; pager.load(); pager.load(); check(pager.state.value.end && pager.state.value.products.size == 1)
-    val cache = MutableStateFlow(listOf(p)); val offline = OfflineRepository({ error("offline") }, object: ProductCache { override fun observe() = cache; override suspend fun replace(products: List<Product>) { cache.value = products } }); check(offline.refresh().isFailure && cache.value == listOf(p))
-    val lru = ByteLru(3); lru.put("a", byteArrayOf(1,2)); lru.put("b", byteArrayOf(3,4)); check(lru.get("a") == null)
-    val bookings = BookingService(20); val outcomes = coroutineScope { (1..100).map { async(Dispatchers.Default) { bookings.book("$it", 1) } }.awaitAll() }; check(outcomes.count { it is BookingResult.Confirmed } == 20); check(bookings.snapshot().available == 0)
-    val cart = CartStore(CartState(), CartPersistenceFake()); cart.change(p, 2); cart.coupon("SAVE10"); check(cart.state.value.finalPrice == 180L)
-    var now = 10L; val watch = Stopwatch { now }; watch.start(); now = 100L; watch.pause(); now = 1000; check(watch.elapsed() == 90L)
-    val stroke = Stroke(listOf(Point(1f, 2f)), 0, 2f); val drawing = Drawing().add(stroke).clear().undoOnce(); check(drawing.strokes == listOf(stroke)); check(drawing.redoOnce().strokes.isEmpty())
-    val dashboard = dashboard(mapOf("ok" to { "good" }, "bad" to { error("fail") })).toList(); check(dashboard.any { it.second is Section.Data } && dashboard.any { it.second is Section.Error })
+    val store = ProductStore(ProductRepository { listOf(p) })
+    store.refresh()
+    check(store.state.value.items == listOf(p))
+    val states = searchStates(flowOf("old", "new"), { listOf(p.copy(title = it)) }, 5).toList()
+    check(states.last().result.items.single().title == "new")
+    val pager = Pager { Page(listOf(p), 2) }
+    pager.load()
+    pager.load()
+    check(pager.state.value.end && pager.state.value.products.size == 1)
+    val cache = MutableStateFlow(listOf(p))
+    val offline =
+        OfflineRepository(
+            { error("offline") },
+            object : ProductCache {
+                override fun observe() = cache
+
+                override suspend fun replace(products: List<Product>) {
+                    cache.value = products
+                }
+            },
+        )
+    check(offline.refresh().isFailure && cache.value == listOf(p))
+    val lru = ByteLru(3)
+    lru.put("a", byteArrayOf(1, 2))
+    lru.put("b", byteArrayOf(3, 4))
+    check(lru.get("a") == null)
+    val bookings = BookingService(20)
+    val outcomes = coroutineScope {
+        (1..100).map { async(Dispatchers.Default) { bookings.book("$it", 1) } }.awaitAll()
+    }
+    check(outcomes.count { it is BookingResult.Confirmed } == 20)
+    check(bookings.snapshot().available == 0)
+    val cart = CartStore(CartState(), CartPersistenceFake())
+    cart.change(p, 2)
+    cart.coupon("SAVE10")
+    check(cart.state.value.finalPrice == 180L)
+    var now = 10L
+    val watch = Stopwatch { now }
+    watch.start()
+    now = 100L
+    watch.pause()
+    now = 1000
+    check(watch.elapsed() == 90L)
+    val stroke = Stroke(listOf(Point(1f, 2f)), 0, 2f)
+    val drawing = Drawing().add(stroke).clear().undoOnce()
+    check(drawing.strokes == listOf(stroke))
+    check(drawing.redoOnce().strokes.isEmpty())
+    val dashboard = dashboard(mapOf("ok" to { "good" }, "bad" to { error("fail") })).toList()
+    check(
+        dashboard.any { it.second is Section.Data } && dashboard.any { it.second is Section.Error }
+    )
     check(parseProductId("-1") == null && Destination.Details(1).route() == "product/1")
     check(Progress(5, 10).fraction == 0.5 && Progress(5, null).fraction == null)
     check(playerState(null, false, 20, 10).position == 10L)
     val messages = MutableStateFlow<Map<String, Message>>(emptyMap())
-    val chat = ChatRepository(object : MessageStore {
-        override fun observe() = messages.map { it.values.toList() }
-        override suspend fun get(id: String) = messages.value[id]
-        override suspend fun upsert(message: Message) { messages.value = messages.value + (message.clientId to message) }
-    }) { "server-id" }
-    chat.send(Message("m", "hello", 1L, Delivery.SENDING)); check(messages.value.getValue("m").delivery == Delivery.SENT)
-    chat.receive(Message("m", "hello", 1L, Delivery.SENT, "server-id")); check(messages.value.size == 1)
-    val transfers = TransferManager(this, 2) { _, progress -> progress(100, 100) }; transfers.start("file"); withTimeout(1000) { transfers.states.first { it["file"]?.status == TransferStatus.COMPLETED } }; check(transfers.states.value.getValue("file").bytes == 100L)
+    val chat =
+        ChatRepository(
+            object : MessageStore {
+                override fun observe() = messages.map { it.values.toList() }
+
+                override suspend fun get(id: String) = messages.value[id]
+
+                override suspend fun upsert(message: Message) {
+                    messages.value = messages.value + (message.clientId to message)
+                }
+            }
+        ) {
+            "server-id"
+        }
+    chat.send(Message("m", "hello", 1L, Delivery.SENDING))
+    check(messages.value.getValue("m").delivery == Delivery.SENT)
+    chat.receive(Message("m", "hello", 1L, Delivery.SENT, "server-id"))
+    check(messages.value.size == 1)
+    val transfers = TransferManager(this, 2) { _, progress -> progress(100, 100) }
+    transfers.start("file")
+    withTimeout(1000) { transfers.states.first { it["file"]?.status == TransferStatus.COMPLETED } }
+    check(transfers.states.value.getValue("file").bytes == 100L)
     val notes = MutableStateFlow<Map<String, Note>>(emptyMap())
-    val noteRepo = NotesRepository(object : NotesStore {
-        override fun observe() = notes.map { it.values.toList() }
-        override suspend fun upsert(note: Note) { notes.value = notes.value + (note.id to note) }
-        override suspend fun delete(id: String) { notes.value = notes.value - id }
-        override suspend fun insertIfAbsent(note: Note): Boolean { if (note.id in notes.value) return false; upsert(note); return true }
-    }); val n = Note("n", "Test", "Body", 0, 0); noteRepo.save(n); noteRepo.delete(n); check(noteRepo.undo(n) && !noteRepo.undo(n)); check(noteRepo.search(flowOf("test"), flowOf(true)).first() == listOf(n))
-    val events = mutableListOf<Event>(); val analytics = AnalyticsClient(object : EventQueue {
-        override suspend fun insert(event: Event) { events.add(event) }
-        override suspend fun oldest(limit: Int) = events.take(limit)
-        override suspend fun delete(ids: Set<String>) { events.removeAll { it.id in ids } }
-    }, { batch -> setOf(batch.first().id) }, 2)
-    analytics.logEvent(Event("a", "click", emptyMap(), 1)); analytics.logEvent(Event("b", "view", emptyMap(), 2)); check(analytics.flush().getOrThrow() == 1 && events.single().id == "b")
-    val valid = LocationPoint(10.0, 20.0, 1, 5f); check(filteredLocations(flowOf(valid, valid, valid.copy(accuracyMeters = 99f))).toList() == listOf(valid))
-    val reminders = mutableMapOf<Int, Reminder>(); val scheduled = mutableSetOf<Int>(); val reminderRepo = ReminderRepository(object : ReminderStore {
-        override suspend fun enabled() = reminders.values.filter { it.enabled }
-        override suspend fun upsert(reminder: Reminder) { reminders[reminder.id] = reminder }
-        override suspend fun delete(id: Int) { reminders.remove(id) }
-    }, object : ReminderScheduler { override fun schedule(reminder: Reminder) { scheduled.add(reminder.id) }; override fun cancel(id: Int) { scheduled.remove(id) } })
-    reminderRepo.save(Reminder(1, "test", 100)); check(1 in scheduled); reminderRepo.delete(1); check(scheduled.isEmpty() && reminders.isEmpty())
-    val metrics = liveMetrics(listOf(flowOf(Metric("cpu", 2.0, 2), Metric("cpu", 1.0, 1))), flowOf(false)).toList(); check(metrics.last().getValue("cpu").value == 2.0)
+    val noteRepo =
+        NotesRepository(
+            object : NotesStore {
+                override fun observe() = notes.map { it.values.toList() }
+
+                override suspend fun upsert(note: Note) {
+                    notes.value = notes.value + (note.id to note)
+                }
+
+                override suspend fun delete(id: String) {
+                    notes.value = notes.value - id
+                }
+
+                override suspend fun insertIfAbsent(note: Note): Boolean {
+                    if (note.id in notes.value) return false
+                    upsert(note)
+                    return true
+                }
+            }
+        )
+    val n = Note("n", "Test", "Body", 0, 0)
+    noteRepo.save(n)
+    noteRepo.delete(n)
+    check(noteRepo.undo(n) && !noteRepo.undo(n))
+    check(noteRepo.search(flowOf("test"), flowOf(true)).first() == listOf(n))
+    val events = mutableListOf<Event>()
+    val analytics =
+        AnalyticsClient(
+            object : EventQueue {
+                override suspend fun insert(event: Event) {
+                    events.add(event)
+                }
+
+                override suspend fun oldest(limit: Int) = events.take(limit)
+
+                override suspend fun delete(ids: Set<String>) {
+                    events.removeAll { it.id in ids }
+                }
+            },
+            { batch -> setOf(batch.first().id) },
+            2,
+        )
+    analytics.logEvent(Event("a", "click", emptyMap(), 1))
+    analytics.logEvent(Event("b", "view", emptyMap(), 2))
+    check(analytics.flush().getOrThrow() == 1 && events.single().id == "b")
+    val valid = LocationPoint(10.0, 20.0, 1, 5f)
+    check(
+        filteredLocations(flowOf(valid, valid, valid.copy(accuracyMeters = 99f))).toList() ==
+            listOf(valid)
+    )
+    val reminders = mutableMapOf<Int, Reminder>()
+    val scheduled = mutableSetOf<Int>()
+    val reminderRepo =
+        ReminderRepository(
+            object : ReminderStore {
+                override suspend fun enabled() = reminders.values.filter { it.enabled }
+
+                override suspend fun upsert(reminder: Reminder) {
+                    reminders[reminder.id] = reminder
+                }
+
+                override suspend fun delete(id: Int) {
+                    reminders.remove(id)
+                }
+            },
+            object : ReminderScheduler {
+                override fun schedule(reminder: Reminder) {
+                    scheduled.add(reminder.id)
+                }
+
+                override fun cancel(id: Int) {
+                    scheduled.remove(id)
+                }
+            },
+        )
+    reminderRepo.save(Reminder(1, "test", 100))
+    check(1 in scheduled)
+    reminderRepo.delete(1)
+    check(scheduled.isEmpty() && reminders.isEmpty())
+    val metrics =
+        liveMetrics(listOf(flowOf(Metric("cpu", 2.0, 2), Metric("cpu", 1.0, 1))), flowOf(false))
+            .toList()
+    check(metrics.last().getValue("cpu").value == 2.0)
     println("PASS: 20 smoke scenarios; one per assignment (JVM core only)")
 }
-class CartPersistenceFake : CartPersistence { override suspend fun save(state: CartState) {} }
+
+class CartPersistenceFake : CartPersistence {
+    override suspend fun save(state: CartState) {}
+}

@@ -6,5 +6,7 @@ KOTLIN_HOME="$(cd "$(dirname "$KOTLIN_BIN")/.." && pwd)"
 COROUTINES="${COROUTINES_JAR:-$KOTLIN_HOME/lib/kotlinx-coroutines-core-jvm.jar}"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
-kotlinc core/src/main/kotlin/handbook/*.kt scripts/Smoke.kt -cp "$COROUTINES" -d "$OUT/core.jar"
+SOURCES=()
+while IFS= read -r -d '' file; do SOURCES+=("$file"); done < <(find core/src/main/kotlin assignments -name '*.kt' ! -path '*/android/*' ! -path '*/test/*' -print0)
+kotlinc "${SOURCES[@]}" scripts/Smoke.kt -cp "$COROUTINES" -d "$OUT/core.jar"
 kotlin -cp "$OUT/core.jar:$COROUTINES" SmokeKt

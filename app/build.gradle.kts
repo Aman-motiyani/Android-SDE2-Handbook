@@ -5,6 +5,9 @@ plugins {
     id("com.google.devtools.ksp")
 }
 android {
+    sourceSets["main"].java.srcDirs(
+        rootProject.file("assignments").listFiles().orEmpty().filter { it.isDirectory }.map { it.resolve("android") }
+    )
     namespace = "handbook.android"
     compileSdk = 35
     defaultConfig { applicationId = "handbook.android"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "0.1" }
