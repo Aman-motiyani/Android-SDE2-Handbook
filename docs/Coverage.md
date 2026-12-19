@@ -6,7 +6,7 @@ Reference code is not equivalent to full acceptance criteria. See the chapter-sp
 |---|---|---:|
 | [API Integration and UI State Management](../app/src/main/java/handbook/android/assignments/apiintegration/README.md) | Product API adapter, ProductsViewModel, explicit loading/data/error states, retry and refresh | 10 |
 | [Search with Debounce](../app/src/main/java/handbook/android/assignments/debouncedsearch/README.md) | Saved query and cancellable debounced search with lifecycle-aware collection | 10 |
-| [Pagination and Infinite Scrolling](../app/src/main/java/handbook/android/assignments/infinitepagination/README.md) | Generated paginated feed, near-end loading, refresh and stale-page rejection | 10 |
+| [Pagination and Infinite Scrolling](../app/src/main/java/handbook/android/assignments/infinitepagination/README.md) | Paging 3 feed with injected demo source, load states, retry, refresh, bounded page retention and snapshot tests; real HTTP adapter pending | 10 |
 | [Offline-First Application](../app/src/main/java/handbook/android/assignments/offlinecatalog/README.md) | Room-backed product cache and remote refresh with cached data retained on failure | 10 |
 | [Custom Image Loader](../app/src/main/java/handbook/android/assignments/imageloader/README.md) | Compose URL loading with HTTP, byte LRU, disk adapter and sampled Bitmap decoding; disk budget and Bitmap LRU pending | 10 |
 | [Concurrent Ticket Booking](../app/src/main/java/handbook/android/assignments/ticketbooking/README.md) | Concurrent booking ViewModel and atomic, idempotent BookingService; JVM stress scenario covered | 10 |

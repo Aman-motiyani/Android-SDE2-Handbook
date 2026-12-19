@@ -28,7 +28,7 @@ Tap Launch 20 concurrent booking attempts. The demo starts with 10 seats, so exp
 
 ## Testing and current limits
 
-The existing regression tests are in [BookingServiceTests.kt](../../../../../../test/java/handbook/android/assignments/ticketbooking/BookingServiceTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [BookingServiceTests.kt](../../../../../../test/java/handbook/android/assignments/ticketbooking/BookingServiceTests.kt). The [all-assignment smoke test](../../../../../../test/java/handbook/android/SmokeTests.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 7.
 

@@ -102,7 +102,7 @@ fun HandbookApp(deps: ApplicationContainer) {
             }
             composable("assignments/apiintegration") { ProductsScreen(deps.source) }
             composable("assignments/debouncedsearch") { SearchScreen(deps.source) }
-            composable("assignments/infinitepagination") { PaginationScreen() }
+            composable("assignments/infinitepagination") { PaginationScreen(deps.pagination) }
             composable("assignments/offlinecatalog") { OfflineScreen(deps.offline) }
             composable("assignments/imageloader") { ImageLoaderScreen() }
             composable("assignments/ticketbooking") { BookingScreen() }

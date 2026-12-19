@@ -31,7 +31,7 @@ Open the screen, pull to refresh, and observe the loading indicator and product 
 
 ## Testing and current limits
 
-The existing regression tests are in [ProductStoreTests.kt](../../../../../../test/java/handbook/android/assignments/apiintegration/ProductStoreTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [ProductStoreTests.kt](../../../../../../test/java/handbook/android/assignments/apiintegration/ProductStoreTests.kt). The [all-assignment smoke test](../../../../../../test/java/handbook/android/SmokeTests.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 3.
 

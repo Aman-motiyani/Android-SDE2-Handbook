@@ -8,15 +8,19 @@ The refactor was verified with JDK 17, Android SDK platform 35, Kotlin 2.0.21, a
 gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
 ```
 
-All 10 existing JVM regression tests are retained in named packages under `app/src/test/java/handbook/android/assignments/`. The Android debug build includes Compose compilation, KSP/Room generation, resource processing, manifest processing, and APK packaging. `:app:testDebugUnitTest` runs the preserved regression tests after the move.
+The existing JVM regression coverage is retained and pagination coverage expanded in named packages under `app/src/test/java/handbook/android/assignments/`. The Android debug build includes Compose compilation, KSP/Room generation, resource processing, manifest processing, and APK packaging. `:app:testDebugUnitTest` runs the preserved regression tests after the move.
 
-The standalone JVM smoke runner exercises all 20 assignments. Relative documentation links and the 20 launcher routes were also checked after moving files. The app uses standard source roots. All feature implementations are colocated with their screens; the separate core module has been removed.
+The JVM smoke test suite exercises all 20 assignments. Relative documentation links and the 20 launcher routes were also checked after moving files. The all-assignment smoke runner now lives under the standard app unit-test root so Gradle resolves Paging dependencies. The app uses standard source roots. All feature implementations are colocated with their screens; the separate core module has been removed.
+
+## Paging 3 verification
+
+The debug APK build and all 22 JVM tests pass, including 12 pagination tests and one smoke test containing 20 assignment scenarios. Pagination tests cover offset boundaries, retry, cancellation, source replacement, failed refresh retaining rows, bounded page retention and backward loading. The feed remains a generated demo; no live paginated API or on-device gesture testing is claimed.
 
 ## Not verified on a device
 
 Media3 playback, live HTTP calls, permission handling, background lifecycle behavior, and UI interactions have not been exercised on an emulator or device during this refactor. The examples retain their original in-memory and simulated integrations; this change organizes the study flows rather than completing those integrations.
 
-A Gradle wrapper is not bundled. CI retains the build-and-test workflow with Gradle 8.9; local verification used the available Gradle 8.11.1. Dependency versions are unchanged.
+A Gradle wrapper is not bundled. CI retains the build-and-test workflow with Gradle 8.9; local verification used the available Gradle 8.11.1. Paging runtime, Compose integration and testing use version 3.3.6, compatible with the existing toolchain.
 
 ## Build locally
 

@@ -28,7 +28,7 @@ Type several characters quickly, change the query while a search is running, the
 
 ## Testing and current limits
 
-The existing regression tests are in [SearchPipelineTests.kt](../../../../../../test/java/handbook/android/assignments/debouncedsearch/SearchPipelineTests.kt). The [shared smoke runner](../../../../../../../../scripts/Smoke.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
+The existing regression tests are in [SearchPipelineTests.kt](../../../../../../test/java/handbook/android/assignments/debouncedsearch/SearchPipelineTests.kt). The [all-assignment smoke test](../../../../../../test/java/handbook/android/SmokeTests.kt) covers all twenty assignment flows. The original edge cases and remaining production work are explained below; simulated adapters remain explicitly labeled.
 
 **Syllabus:** Google Keep Document.pdf, pp. 3-4.
 

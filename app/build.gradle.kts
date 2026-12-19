@@ -13,6 +13,10 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    val pagingVersion = "3.3.6" // Compatible with this handbook's Kotlin 2.0 / SDK 35 toolchain.
+    implementation("androidx.paging:paging-runtime:$pagingVersion")
+    implementation("androidx.paging:paging-compose:$pagingVersion")
+    testImplementation("androidx.paging:paging-testing:$pagingVersion")
     testImplementation(kotlin("test-junit"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))

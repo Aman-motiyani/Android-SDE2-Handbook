@@ -3,6 +3,8 @@ package handbook.android.di
 import android.content.Context
 import androidx.room.*
 import handbook.android.assignments.apiintegration.data.ProductApi
+import handbook.android.assignments.infinitepagination.data.DemoProductPageSource
+import handbook.android.assignments.infinitepagination.data.PaginationRepository
 import handbook.android.assignments.offlinecatalog.data.HandbookDb
 import handbook.android.assignments.offlinecatalog.data.OfflineRepository
 import handbook.android.assignments.offlinecatalog.data.RoomProductCache
@@ -18,6 +20,7 @@ class ApplicationContainer(context: Context) {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ProductApi::class.java)
+    val pagination = PaginationRepository(DemoProductPageSource())
     val source = ProductSource { api.products().map { it.domain() } }
     val db =
         Room.databaseBuilder(context.applicationContext, HandbookDb::class.java, "handbook.db")
