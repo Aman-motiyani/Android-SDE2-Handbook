@@ -8,9 +8,9 @@ The refactor was verified with JDK 17, Android SDK platform 35, Kotlin 2.0.21, a
 gradle --no-daemon :core:test :app:assembleDebug :app:testDebugUnitTest
 ```
 
-All 10 existing JVM regression tests are retained in assignment-local `test/` folders. The Android debug build includes Compose compilation, KSP/Room generation, resource processing, manifest processing, and APK packaging. There are no Android unit test sources, so `:app:testDebugUnitTest` reports `NO-SOURCE`.
+All 10 existing JVM regression tests are retained in named packages under `core/src/test/kotlin/handbook/assignments/`. The Android debug build includes Compose compilation, KSP/Room generation, resource processing, manifest processing, and APK packaging. There are no Android unit test sources, so `:app:testDebugUnitTest` reports `NO-SOURCE`.
 
-The standalone JVM smoke runner exercises all 20 assignments. Relative documentation links and the 20 launcher routes were also checked after moving files. Source roots are registered in the existing `app` and `core` Gradle modules.
+The standalone JVM smoke runner exercises all 20 assignments. Relative documentation links and the 20 launcher routes were also checked after moving files. Both modules use their standard source roots; custom source-root registration is removed.
 
 ## Not verified on a device
 

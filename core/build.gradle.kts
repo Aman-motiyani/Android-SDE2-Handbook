@@ -1,10 +1,5 @@
 plugins { kotlin("jvm") }
-kotlin {
-    jvmToolchain(17)
-    val assignments = rootProject.file("assignments").listFiles().orEmpty().filter { it.isDirectory }
-    sourceSets["main"].kotlin.srcDirs(assignments.map { it.resolve("core") })
-    sourceSets["test"].kotlin.srcDirs(assignments.map { it.resolve("test") })
-}
+kotlin { jvmToolchain(17) }
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     testImplementation(kotlin("test-junit"))

@@ -15,31 +15,40 @@ Each chapter contains the problem, architecture, code references, implementation
 
 ## Repository layout
 
-Start with the [assignment index](assignments/README.md). Every numbered folder contains the full study flow:
+Start with the [named assignment guide](docs/Assignments.md). Android code uses normal Android Studio source folders. Each feature contains its own detailed README:
 
 ```text
-assignments/
-  01-api-integration-and-ui-state-management/
-    README.md       Requirements, flow map, edge cases, interview Q&A
-    android/        ProductsScreen.kt, ProductsViewModel.kt, ProductApi.kt
-    core/           A01Products.kt
-    test/           Assignment01Tests.kt
-  02-search-with-debounce/
-    README.md
-    android/        SearchScreen.kt, SearchViewModel.kt
-    core/           A02Search.kt
-    test/           Assignment02Tests.kt
-  ...               One folder for every assignment through 20
-app/src/main/       Thin activity, launcher, dependency container, shared UI
-core/src/main/      Shared Product/ListState models and error helpers
-docs/               Foundations, question bank, coverage, verification
-scripts/            JVM smoke scenarios covering all 20 assignments
-.github/            Android and JVM build workflow
+app/src/main/java/handbook/android/
+  MainActivity.kt
+  launcher/HandbookApp.kt
+  di/ApplicationContainer.kt
+  shared/
+  assignments/
+    ticketbooking/
+      README.md
+      ui/BookingScreen.kt
+      viewmodel/BookingViewModel.kt
+    chat/
+      README.md
+      ui/ChatScreen.kt
+      viewmodel/ChatViewModel.kt
+      data/DemoMessages.kt
+    musicplayer/
+      README.md
+      ui/MusicScreen.kt
+      playback/PlaybackService.kt
+    ...
+core/src/main/kotlin/handbook/
+  shared/
+  assignments/ticketbooking/BookingService.kt
+core/src/test/kotlin/handbook/assignments/
+  ticketbooking/BookingServiceTests.kt
+docs/Assignments.md
 ```
 
-`MainActivity` only creates the container and launches the app. The [launcher](app/src/main/java/handbook/android/launcher/HandbookApp.kt) selects an assignment; each screen and ViewModel lives in that assignment's folder. Assignment 12 owns its nested navigation flow. Assignment 14 owns its playback service. Assignment 04 owns its Room adapter.
+Each named feature guide explains what the assignment is, what the implementation solves, the role of each source file, the screen-to-state flow, how to try it, edge cases, tests, remaining work, and ten interview questions with answers. The core module keeps Android-independent logic testable. The existing regression tests stay under the normal JVM test source root. Gradle uses its standard source roots; there are no custom assignment source directories.
 
-The `app` and `core` Gradle files register each assignment's `android/`, `core/`, and optional `test/` folders as source roots. There is still one runnable Android app and one JVM module; each assignment is a separate package, rather than a standalone Gradle project. Shared presentation helpers live in `app/.../shared`, and the transfer engine is shared by assignments 08 and 16.
+The launcher lists the assignments by name. `MainActivity` creates the shared container and launches the app. Feature packages own their screens and ViewModels (or the playback service), with shared UI helpers outside the assignments.
 
 ## Run
 

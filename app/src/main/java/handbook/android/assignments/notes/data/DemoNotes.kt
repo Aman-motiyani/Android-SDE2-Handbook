@@ -1,0 +1,30 @@
+package handbook.android.assignments.notes.data
+
+import handbook.android.shared.id
+import handbook.assignments.notes.Note
+import handbook.assignments.notes.NotesStore
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+
+// 10. Fake notes data source, reactive search and undo.
+internal class DemoNotes : NotesStore {
+    private val data = MutableStateFlow<Map<String, Note>>(emptyMap())
+
+    override fun observe() = data.map { it.values.toList() }
+
+    override suspend fun upsert(note: Note) {
+        data.update { it + (note.id to note) }
+    }
+
+    override suspend fun delete(id: String) {
+        data.update { it - id }
+    }
+
+    override suspend fun insertIfAbsent(note: Note): Boolean {
+        while (true) {
+            val old = data.value
+            if (note.id in old) return false
+            if (data.compareAndSet(old, old + (note.id to note))) return true
+        }
+    }
+}

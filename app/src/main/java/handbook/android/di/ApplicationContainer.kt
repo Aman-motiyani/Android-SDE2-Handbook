@@ -2,11 +2,11 @@ package handbook.android.di
 
 import android.content.Context
 import androidx.room.*
-import handbook.assignments.a01_api_integration_and_ui_state_management.ProductSource
-import handbook.assignments.a01_api_integration_and_ui_state_management.android.ProductApi
-import handbook.assignments.a04_offline_first_application.OfflineRepository
-import handbook.assignments.a04_offline_first_application.android.HandbookDb
-import handbook.assignments.a04_offline_first_application.android.RoomProductCache
+import handbook.assignments.apiintegration.ProductSource
+import handbook.android.assignments.apiintegration.data.ProductApi
+import handbook.assignments.offlinecatalog.OfflineRepository
+import handbook.android.assignments.offlinecatalog.data.HandbookDb
+import handbook.android.assignments.offlinecatalog.data.RoomProductCache
 import kotlinx.coroutines.flow.map
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory

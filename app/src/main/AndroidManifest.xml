@@ -9,7 +9,7 @@
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
-        <service android:name="handbook.assignments.a14_music_player.android.PlaybackService" android:foregroundServiceType="mediaPlayback" android:exported="false">
+        <service android:name="handbook.android.assignments.musicplayer.playback.PlaybackService" android:foregroundServiceType="mediaPlayback" android:exported="false">
             <intent-filter><action android:name="androidx.media3.session.MediaSessionService" /></intent-filter>
         </service>
     </application>

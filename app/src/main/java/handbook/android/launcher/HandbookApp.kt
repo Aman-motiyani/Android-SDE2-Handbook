@@ -7,26 +7,26 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.*
 import handbook.android.di.ApplicationContainer
-import handbook.assignments.a01_api_integration_and_ui_state_management.android.ProductsScreen
-import handbook.assignments.a02_search_with_debounce.android.SearchScreen
-import handbook.assignments.a03_pagination_and_infinite_scrolling.android.PaginationScreen
-import handbook.assignments.a04_offline_first_application.android.OfflineScreen
-import handbook.assignments.a05_custom_image_loader.android.ImageLoaderScreen
-import handbook.assignments.a06_concurrent_ticket_booking.android.BookingScreen
-import handbook.assignments.a07_chat_application.android.ChatScreen
-import handbook.assignments.a08_download_manager.android.DownloadScreen
-import handbook.assignments.a09_shopping_cart_and_wishlist.android.CartScreen
-import handbook.assignments.a10_notes_application.android.NotesScreen
-import handbook.assignments.a11_event_logger_and_analytics_sdk.android.AnalyticsScreen
-import handbook.assignments.a12_multi_screen_application_and_navigation.android.NavigationScreen
-import handbook.assignments.a13_timer_and_stopwatch.android.StopwatchScreen
-import handbook.assignments.a14_music_player.android.MusicScreen
-import handbook.assignments.a15_location_tracking.android.LocationScreen
-import handbook.assignments.a16_file_upload_manager.android.UploadScreen
-import handbook.assignments.a17_custom_canvas_and_drawing_component.android.DrawingScreen
-import handbook.assignments.a18_multi_source_api_aggregator.android.AggregationScreen
-import handbook.assignments.a19_notification_system.android.RemindersScreen
-import handbook.assignments.a20_real_time_dashboard.android.RealtimeScreen
+import handbook.android.assignments.apiintegration.ui.ProductsScreen
+import handbook.android.assignments.debouncedsearch.ui.SearchScreen
+import handbook.android.assignments.infinitepagination.ui.PaginationScreen
+import handbook.android.assignments.offlinecatalog.ui.OfflineScreen
+import handbook.android.assignments.imageloader.ui.ImageLoaderScreen
+import handbook.android.assignments.ticketbooking.ui.BookingScreen
+import handbook.android.assignments.chat.ui.ChatScreen
+import handbook.android.assignments.downloadmanager.ui.DownloadScreen
+import handbook.android.assignments.shoppingcart.ui.CartScreen
+import handbook.android.assignments.notes.ui.NotesScreen
+import handbook.android.assignments.analyticssdk.ui.AnalyticsScreen
+import handbook.android.assignments.shoppingnavigation.ui.NavigationScreen
+import handbook.android.assignments.stopwatch.ui.StopwatchScreen
+import handbook.android.assignments.musicplayer.ui.MusicScreen
+import handbook.android.assignments.locationtracking.ui.LocationScreen
+import handbook.android.assignments.uploadmanager.ui.UploadScreen
+import handbook.android.assignments.drawingcanvas.ui.DrawingScreen
+import handbook.android.assignments.apiaggregator.ui.AggregationScreen
+import handbook.android.assignments.notifications.ui.RemindersScreen
+import handbook.android.assignments.realtimedashboard.ui.RealtimeScreen
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -57,6 +57,7 @@ fun HandbookApp(deps: ApplicationContainer) {
             "Notification System",
             "Real-time Dashboard",
         )
+    val featureRoutes = listOf("apiintegration", "debouncedsearch", "infinitepagination", "offlinecatalog", "imageloader", "ticketbooking", "chat", "downloadmanager", "shoppingcart", "notes", "analyticssdk", "shoppingnavigation", "stopwatch", "musicplayer", "locationtracking", "uploadmanager", "drawingcanvas", "apiaggregator", "notifications", "realtimedashboard")
     Scaffold(
         topBar = {
             TopAppBar(
@@ -69,32 +70,32 @@ fun HandbookApp(deps: ApplicationContainer) {
             composable("home") {
                 LazyColumn {
                     items(routes.indices.toList()) { index ->
-                        TextButton(onClick = { nav.navigate("demo/$index") }) {
-                            Text("${index + 1}. ${routes[index]}")
+                        TextButton(onClick = { nav.navigate("assignments/${featureRoutes[index]}") }) {
+                            Text(routes[index])
                         }
                     }
                 }
             }
-            composable("demo/0") { ProductsScreen(deps.source) }
-            composable("demo/1") { SearchScreen(deps.source) }
-            composable("demo/2") { PaginationScreen() }
-            composable("demo/3") { OfflineScreen(deps.offline) }
-            composable("demo/4") { ImageLoaderScreen() }
-            composable("demo/5") { BookingScreen() }
-            composable("demo/6") { ChatScreen() }
-            composable("demo/7") { DownloadScreen() }
-            composable("demo/8") { CartScreen() }
-            composable("demo/9") { NotesScreen() }
-            composable("demo/10") { AnalyticsScreen() }
-            composable("demo/11") { NavigationScreen() }
-            composable("demo/12") { StopwatchScreen() }
-            composable("demo/13") { MusicScreen() }
-            composable("demo/14") { LocationScreen() }
-            composable("demo/15") { UploadScreen() }
-            composable("demo/16") { DrawingScreen() }
-            composable("demo/17") { AggregationScreen() }
-            composable("demo/18") { RemindersScreen() }
-            composable("demo/19") { RealtimeScreen() }
+            composable("assignments/apiintegration") { ProductsScreen(deps.source) }
+            composable("assignments/debouncedsearch") { SearchScreen(deps.source) }
+            composable("assignments/infinitepagination") { PaginationScreen() }
+            composable("assignments/offlinecatalog") { OfflineScreen(deps.offline) }
+            composable("assignments/imageloader") { ImageLoaderScreen() }
+            composable("assignments/ticketbooking") { BookingScreen() }
+            composable("assignments/chat") { ChatScreen() }
+            composable("assignments/downloadmanager") { DownloadScreen() }
+            composable("assignments/shoppingcart") { CartScreen() }
+            composable("assignments/notes") { NotesScreen() }
+            composable("assignments/analyticssdk") { AnalyticsScreen() }
+            composable("assignments/shoppingnavigation") { NavigationScreen() }
+            composable("assignments/stopwatch") { StopwatchScreen() }
+            composable("assignments/musicplayer") { MusicScreen() }
+            composable("assignments/locationtracking") { LocationScreen() }
+            composable("assignments/uploadmanager") { UploadScreen() }
+            composable("assignments/drawingcanvas") { DrawingScreen() }
+            composable("assignments/apiaggregator") { AggregationScreen() }
+            composable("assignments/notifications") { RemindersScreen() }
+            composable("assignments/realtimedashboard") { RealtimeScreen() }
         }
     }
 }
